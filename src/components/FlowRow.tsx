@@ -1,112 +1,245 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, X, Eye, EyeOff } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { CopyPlus, Eye, EyeOff, GripVertical, Trash2 } from 'lucide-react';
 import type { Flow, TimelineEvent } from '../types/timeline';
-import { useTimelineStore } from '../store/timelineStore';
+import { beginHistoryBatch, useTimelineStore } from '../store/timelineStore';
+import { confirmDialog, toast, useUiStore } from '../store/uiStore';
 import { DraggableEvent } from './DraggableEvent';
+import { calculateBestStart, snapTo } from '../utils/dragMath';
+import { DEFAULT_EVENT_DURATION, EVENT_INSET_Y, HIDDEN_ROW_HEIGHT, timesBlockHeight } from '../constants/layout';
+import { PREDEFINED_COLORS } from '../constants/colors';
+import { formatMs } from '../utils/format';
+import { cn } from '../utils/cn';
 
 interface FlowRowProps {
   flow: Flow;
   events: TimelineEvent[];
   maxEndTime: number;
+  /** Number of visible rows up to and including this one; keeps the resize edge under the cursor. */
+  visibleRowsThrough: number;
 }
 
-export const FlowRow: React.FC<FlowRowProps> = (
-  { flow, events, maxEndTime }
-) => {
-  const { removeFlow, updateFlowTitle, toggleFlowVisibility, flowColumnWidth } =
-    useTimelineStore();
+export const FlowRow: React.FC<FlowRowProps> = ({ flow, events, maxEndTime, visibleRowsThrough }) => {
+  const removeFlow = useTimelineStore((s) => s.removeFlow);
+  const duplicateFlow = useTimelineStore((s) => s.duplicateFlow);
+  const updateFlowTitle = useTimelineStore((s) => s.updateFlowTitle);
+  const toggleFlowVisibility = useTimelineStore((s) => s.toggleFlowVisibility);
+  const addEvent = useTimelineStore((s) => s.addEvent);
+  const flowColumnWidth = useTimelineStore((s) => s.flowColumnWidth);
+  const rowHeight = useTimelineStore((s) => s.rowHeight);
+  const textScale = useTimelineStore((s) => s.textScale);
+  const setRowHeight = useTimelineStore((s) => s.setRowHeight);
+  const snapStep = useTimelineStore((s) => s.snapStep);
+  const totalEvents = useTimelineStore((s) => s.events.length);
+  const setSelectedEventId = useUiStore((s) => s.setSelectedEventId);
+  const setEditingEventId = useUiStore((s) => s.setEditingEventId);
+
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState(flow.title);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resizeRef = useRef<{ startY: number; startHeight: number; batch: ReturnType<typeof beginHistoryBatch> } | null>(null);
 
-  const { attributes, listeners, setNodeRef, transform, transition } =
-    useSortable({ id: flow.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: flow.id });
 
   useEffect(() => {
-    if (isRenaming) inputRef.current?.focus();
+    if (isRenaming) inputRef.current?.select();
   }, [isRenaming]);
+
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const r = resizeRef.current;
+      if (!r) return;
+      r.batch.run(() => setRowHeight(r.startHeight + (e.pageY - r.startY) / visibleRowsThrough));
+    };
+    const onUp = () => {
+      if (!resizeRef.current) return;
+      resizeRef.current.batch.end();
+      resizeRef.current = null;
+      document.body.style.cursor = '';
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+  }, [setRowHeight, visibleRowsThrough]);
 
   const commitRename = () => {
     const trimmed = renameValue.trim();
-    if (trimmed && trimmed !== flow.title) {
-      updateFlowTitle(flow.id, trimmed);
-    }
+    if (trimmed && trimmed !== flow.title) updateFlowTitle(flow.id, trimmed);
     setIsRenaming(false);
   };
 
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
+  const handleDelete = async () => {
+    const ok = await confirmDialog({
+      title: `Delete "${flow.title}"?`,
+      message: events.length
+        ? `This flow and its ${events.length} event${events.length === 1 ? '' : 's'} will be removed. You can undo this.`
+        : 'This flow will be removed. You can undo this.',
+      confirmLabel: 'Delete flow',
+      danger: true,
+    });
+    if (ok) removeFlow(flow.id);
+  };
+
+  const handleDuplicate = () => {
+    duplicateFlow(flow.id);
+    toast(`Duplicated "${flow.title}"`, 'success');
+  };
+
+  const handleRowDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const clickedMs = ((e.clientX - rect.left) / rect.width) * maxEndTime;
+    const start = Math.round(
+      calculateBestStart(snapTo(clickedMs, snapStep || 10), DEFAULT_EVENT_DURATION, events, '')
+    );
+    const id = addEvent({
+      flowId: flow.id,
+      title: 'New event',
+      startMs: start,
+      endMs: start + DEFAULT_EVENT_DURATION,
+      color: PREDEFINED_COLORS[totalEvents % PREDEFINED_COLORS.length],
+    });
+    if (!id) {
+      toast('No free space here for a new event.', 'error');
+      return;
+    }
+    setSelectedEventId(id);
+    setEditingEventId(id);
   };
 
   const hidden = flow.hidden ?? false;
+  const height = hidden ? HIDDEN_ROW_HEIGHT : rowHeight;
+  const busyMs = events.reduce((sum, e) => sum + (e.endMs - e.startMs), 0);
+  const showStats = !hidden && rowHeight >= 44;
 
   return (
-    <div ref={setNodeRef} style={style}
-      className={`flex border-b border-gray-200 relative group
-        transition-colors ${hidden ? 'h-8' : 'h-14'}
-        ${hidden ? 'bg-gray-100/50 opacity-60' : 'hover:bg-gray-50/50'}`}
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition, height }}
+      className={cn(
+        'group/row relative border-b border-slate-100 transition-[height] duration-150 dark:border-slate-800/70',
+        // Lift the hovered row so event toolbars floating above it aren't covered by the previous row.
+        isDragging ? 'z-20 shadow-xl' : 'hover:z-[11]'
+      )}
     >
-      <div 
-        className="shrink-0 bg-gray-100 border-r border-gray-200 flex items-center px-2 py-1 relative z-10 justify-between shadow-[1px_0_0_rgba(0,0,0,0.1)] bg-gray-100 sticky left-0"
-        style={{ width: flowColumnWidth, minWidth: flowColumnWidth, maxWidth: flowColumnWidth }}
+      <motion.div
+        className={cn(
+          'flex h-full',
+          hidden ? 'bg-slate-50/80 dark:bg-slate-900/40' : 'hover:bg-indigo-50/30 dark:hover:bg-indigo-500/[0.03]'
+        )}
+        initial={{ opacity: 0, x: -16 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: 16 }}
+        transition={{ type: 'spring', duration: 0.35, bounce: 0.15 }}
       >
-        <div className="flex items-center gap-1 overflow-hidden">
-          <div {...attributes} {...listeners}
-            className="cursor-grab text-gray-400 hover:text-gray-600">
-            <GripVertical size={16} />
-          </div>
-          {isRenaming ? (
-            <input ref={inputRef} value={renameValue}
-              onChange={(e) => setRenameValue(e.target.value)}
-              onBlur={commitRename}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') commitRename();
-                if (e.key === 'Escape') setIsRenaming(false);
-              }}
-              className="flex-1 text-sm border border-blue-400
-                rounded px-1 py-0 outline-none min-w-0" />
-          ) : (
-            <span className="font-medium text-sm text-gray-800
-              truncate cursor-pointer"
-              title="Double-click to rename"
-              onDoubleClick={() => {
-                setRenameValue(flow.title);
-                setIsRenaming(true);
-              }}>
-              {flow.title}
-            </span>
+        <div
+          className={cn(
+            'sticky left-0 z-10 flex shrink-0 items-center gap-1 border-r border-slate-200 bg-white pr-1.5 pl-1 dark:border-slate-800 dark:bg-slate-900',
+            hidden && 'bg-slate-50 dark:bg-slate-900'
           )}
-        </div>
-        <div className="flex items-center gap-0.5">
-          <button onClick={() => toggleFlowVisibility(flow.id)}
-            className="text-gray-400 hover:text-gray-600
-              opacity-0 group-hover:opacity-100 transition-opacity p-1"
-            title={hidden ? 'Show Flow' : 'Hide Flow'}>
-            {hidden ? <EyeOff size={14} /> : <Eye size={14} />}
+          style={{ width: flowColumnWidth }}
+        >
+          <button
+            {...attributes}
+            {...listeners}
+            data-export-ignore
+            className="flex h-7 w-5 shrink-0 cursor-grab touch-none items-center justify-center rounded text-slate-300 transition hover:bg-slate-100 hover:text-slate-500 active:cursor-grabbing dark:text-slate-600 dark:hover:bg-slate-800"
+            title="Drag to reorder"
+          >
+            <GripVertical size={14} />
           </button>
-          <button onClick={() => {
-            if (window.confirm('Are you sure you want to delete this flow and all its events?')) {
-              removeFlow(flow.id);
-            }
-          }}
-            className="text-gray-400 hover:text-red-500
-              opacity-0 group-hover:opacity-100 transition-opacity p-1"
-            title="Delete Flow">
-            <X size={14} />
-          </button>
+          <div className="flex min-w-0 flex-1 flex-col justify-center">
+            {isRenaming ? (
+              <input
+                ref={inputRef}
+                value={renameValue}
+                onChange={(e) => setRenameValue(e.target.value)}
+                onBlur={commitRename}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') commitRename();
+                  if (e.key === 'Escape') setIsRenaming(false);
+                }}
+                className="input-base h-7 px-1.5"
+                style={{ fontSize: 'calc(13px * var(--text-scale, 1))' }}
+              />
+            ) : (
+              <span
+                className={cn('truncate leading-tight font-medium text-slate-800 dark:text-slate-100', hidden && 'text-slate-400 dark:text-slate-500')}
+                style={{ fontSize: 'calc(13px * var(--text-scale, 1))' }}
+                title={`${flow.title}\nDouble-click to rename`}
+                onDoubleClick={() => {
+                  setRenameValue(flow.title);
+                  setIsRenaming(true);
+                }}
+              >
+                {flow.title}
+              </span>
+            )}
+            {showStats && !isRenaming && (
+              <span
+                className="truncate text-slate-400 tabular-nums dark:text-slate-500"
+                style={{ fontSize: 'calc(10px * var(--text-scale, 1))' }}
+              >
+                {events.length} event{events.length === 1 ? '' : 's'} · {formatMs(busyMs)}
+              </span>
+            )}
+          </div>
+          <div
+            data-export-ignore
+            className="flex shrink-0 items-center opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100"
+          >
+            <button onClick={handleDuplicate} className="icon-btn size-7 hover:text-emerald-600" title="Duplicate flow">
+              <CopyPlus size={14} />
+            </button>
+            <button onClick={() => toggleFlowVisibility(flow.id)} className="icon-btn size-7" title={hidden ? 'Show flow' : 'Hide flow'}>
+              {hidden ? <EyeOff size={14} /> : <Eye size={14} />}
+            </button>
+            <button onClick={handleDelete} className="icon-btn size-7 hover:text-rose-600" title="Delete flow">
+              <Trash2 size={14} />
+            </button>
+          </div>
         </div>
-      </div>
+
+        {!hidden && (
+          <div
+            className="relative h-full grow"
+            data-flow-id={flow.id}
+            onPointerDown={(e) => {
+              if (e.target === e.currentTarget) setSelectedEventId(null);
+            }}
+            onDoubleClick={handleRowDoubleClick}
+          >
+            <AnimatePresence>
+              {events.map((evt) => (
+                <DraggableEvent
+                  key={evt.id}
+                  evt={evt}
+                  maxEndTime={maxEndTime}
+                  events={events}
+                  showTimes={rowHeight - EVENT_INSET_Y * 2 >= timesBlockHeight(textScale)}
+                />
+              ))}
+            </AnimatePresence>
+          </div>
+        )}
+      </motion.div>
 
       {!hidden && (
-        <div className="flex-grow relative h-full flow-events-container" data-flow-id={flow.id}>
-          {events.map((evt) => (
-            <DraggableEvent key={evt.id} evt={evt}
-              maxEndTime={maxEndTime} events={events} />
-          ))}
-        </div>
+        <div
+          data-export-ignore
+          title="Drag to resize all rows"
+          className="absolute inset-x-0 -bottom-1 z-[8] h-2 cursor-row-resize transition-colors hover:bg-indigo-400/50"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            resizeRef.current = { startY: e.pageY, startHeight: rowHeight, batch: beginHistoryBatch() };
+            document.body.style.cursor = 'row-resize';
+          }}
+        />
       )}
     </div>
   );

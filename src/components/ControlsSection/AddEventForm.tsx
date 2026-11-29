@@ -1,137 +1,88 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
+import { CalendarPlus, Plus } from 'lucide-react';
 import { useTimelineStore } from '../../store/timelineStore';
-import { ColorPicker } from './ColorPicker';
+import { toast, useUiStore } from '../../store/uiStore';
+import { ColorSwatches } from './ColorPicker';
+import { DEFAULT_EVENT_DURATION } from '../../constants/layout';
+import { formatMs } from '../../utils/format';
 
-export const AddEventForm: React.FC = () => {
-  const { flows, events, addEvent } = useTimelineStore();
-  const titleInputRef = useRef<HTMLInputElement>(null);
+const nextSlot = (flowId: string) => {
+  const ends = useTimelineStore.getState().events.filter((e) => e.flowId === flowId).map((e) => e.endMs);
+  const start = ends.length ? Math.max(...ends) : 0;
+  return { start: String(start), end: String(start + DEFAULT_EVENT_DURATION) };
+};
 
-  const [eventFlowId, setEventFlowId] = useState('');
-  const [eventTitle, setEventTitle] = useState('');
-  const [eventStartMs, setEventStartMs] = useState(0);
-  const [eventEndMs, setEventEndMs] = useState(1000);
-  const [eventColor, setEventColor] = useState('#7dd3fc');
+export const AddEventForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
+  const flows = useTimelineStore((s) => s.flows);
+  const addEvent = useTimelineStore((s) => s.addEvent);
 
-  const isValidFlowId = flows.some((f) => f.id === eventFlowId);
-  const effectiveFlowId = isValidFlowId
-    ? eventFlowId
-    : flows.length > 0 ? flows[0].id : '';
+  const [flowId, setFlowId] = useState(() => {
+    const last = useUiStore.getState().lastFlowId;
+    return flows.some((f) => f.id === last) ? last! : flows[0]?.id ?? '';
+  });
+  const [title, setTitle] = useState('');
+  const [slot, setSlot] = useState(() => nextSlot(flowId));
+  const [color, setColor] = useState('#bfdbfe');
 
-  const computeTimesForFlow = useCallback((flowId: string) => {
-    const flowEvents = events.filter((e) => e.flowId === flowId);
-    if (flowEvents.length === 0) return { start: 0, end: 1000 };
-    const lastEnd = Math.max(...flowEvents.map((e) => e.endMs));
-    return { start: lastEnd, end: lastEnd + 1000 };
-  }, [events]);
+  const startMs = Number(slot.start);
+  const endMs = Number(slot.end);
+  const invalidTimes = !Number.isFinite(startMs) || !Number.isFinite(endMs) || startMs < 0 || endMs <= startMs;
 
-  // Sync times when effective flow changes
-  useEffect(() => {
-    if (!effectiveFlowId) return;
-    const { start, end } = computeTimesForFlow(effectiveFlowId);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setEventStartMs(start);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setEventEndMs(end);
-  }, [effectiveFlowId, computeTimesForFlow]);
-
-  const handleFlowChange = (flowId: string) => {
-    setEventFlowId(flowId);
-    const { start, end } = computeTimesForFlow(flowId);
-    setEventStartMs(start);
-    setEventEndMs(end);
+  const handleFlowChange = (id: string) => {
+    setFlowId(id);
+    setSlot(nextSlot(id));
   };
 
-  const handleAddEvent = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!effectiveFlowId || !eventTitle.trim()) return;
-    if (eventEndMs <= eventStartMs) return;
-    const added = addEvent({
-      flowId: effectiveFlowId,
-      title: eventTitle.trim(),
-      startMs: Number(eventStartMs),
-      endMs: Number(eventEndMs),
-      color: eventColor,
-    });
-    if (added) {
-      setEventTitle('');
-      setEventStartMs(eventEndMs);
-      setEventEndMs(eventEndMs + 1000);
-      titleInputRef.current?.focus();
-    } else {
-      alert('Cannot add: overlaps with an existing event.');
+    if (!flowId || !title.trim() || invalidTimes) return;
+    const added = addEvent({ flowId, title: title.trim(), startMs: Math.round(startMs), endMs: Math.round(endMs), color });
+    if (!added) {
+      toast('Cannot add: overlaps with an existing event.', 'error');
+      return;
     }
+    toast(`Event "${title.trim()}" added`, 'success');
+    onDone();
   };
 
   return (
-    <form onSubmit={handleAddEvent}
-      className="bg-white p-4 rounded shadow border
-        border-gray-200 flex-[2]">
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-2
-        items-end">
-        <div className="col-span-2">
-          <label className="block text-xs text-gray-500 mb-1">
-            Flow
-          </label>
-          <select className="w-full border border-gray-300 rounded
-            px-2 py-1 flex-1 text-sm" value={effectiveFlowId}
-            onChange={(e) => handleFlowChange(e.target.value)}>
-            {flows.length === 0 && (
-              <option value="" disabled>No flows</option>
-            )}
-            {flows.map((f) => (
-              <option key={f.id} value={f.id}>{f.title}</option>
-            ))}
-          </select>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <h2 id="add-event-dialog-title" className="flex items-center gap-2 text-base font-semibold">
+        <CalendarPlus size={18} className="text-indigo-500" /> New event
+      </h2>
+      <div>
+        <label className="field-label" htmlFor="add-event-title">Title</label>
+        <input id="add-event-title" autoFocus className="input-base" placeholder="Event name…"
+          value={title} onChange={(e) => setTitle(e.target.value)} />
+      </div>
+      <div>
+        <label className="field-label" htmlFor="add-event-flow">Flow</label>
+        <select id="add-event-flow" className="input-base" value={flowId} onChange={(e) => handleFlowChange(e.target.value)}>
+          {flows.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
+        </select>
+      </div>
+      <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
+        <div>
+          <label className="field-label" htmlFor="add-event-start">Start (ms)</label>
+          <input id="add-event-start" type="number" min={0} className="input-base tabular-nums"
+            value={slot.start} onChange={(e) => setSlot((s) => ({ ...s, start: e.target.value }))} />
         </div>
-        <div className="col-span-1">
-          <label className="block text-xs text-gray-500 mb-1">
-            Title
-          </label>
-          <input ref={titleInputRef} type="text" required
-            className="w-full border border-gray-300 rounded px-2
-              py-1 text-sm" placeholder="Event Name"
-            value={eventTitle}
-            onChange={(e) => setEventTitle(e.target.value)} />
+        <div>
+          <label className="field-label" htmlFor="add-event-end">End (ms)</label>
+          <input id="add-event-end" type="number" min={0} className="input-base tabular-nums"
+            value={slot.end} onChange={(e) => setSlot((s) => ({ ...s, end: e.target.value }))} />
         </div>
-        <div className="col-span-1">
-          <label className="block text-xs text-gray-500 mb-1">
-            Start (ms)
-          </label>
-          <input type="text" inputMode="numeric" pattern="\d*"
-            required className="w-full border border-gray-300
-              rounded px-2 py-1 text-sm"
-            value={eventStartMs}
-            onChange={(e) =>
-              setEventStartMs(Number(e.target.value.replace(/\D/g, '')))
-            } />
-        </div>
-        <div className="col-span-1">
-          <label className="block text-xs text-gray-500 mb-1">
-            End (ms)
-          </label>
-          <input type="text" inputMode="numeric" pattern="\d*"
-            required className="w-full border border-gray-300
-              rounded px-2 py-1 text-sm"
-            value={eventEndMs}
-            onChange={(e) =>
-              setEventEndMs(Number(e.target.value.replace(/\D/g, '')))
-            } />
-        </div>
-        <div className="col-span-1 flex items-end justify-between gap-2">
-          <div className="flex-1">
-            <label className="block text-xs text-gray-500 mb-1">
-              Color
-            </label>
-            <ColorPicker eventColor={eventColor} setEventColor={setEventColor} className="h-[30px] w-full" />
-          </div>
-          <button type="submit"
-            disabled={!eventTitle || eventEndMs <= eventStartMs}
-            className="bg-green-600 hover:bg-green-700 text-white
-              px-3 h-[30px] flex items-center justify-center rounded text-sm font-medium
-              disabled:opacity-50">
-            Add
-          </button>
-        </div>
+        <span className="pb-2 font-mono text-xs text-slate-500 tabular-nums">{invalidTimes ? '—' : formatMs(endMs - startMs)}</span>
+      </div>
+      <div>
+        <span className="field-label">Color</span>
+        <ColorSwatches value={color} onChange={setColor} />
+      </div>
+      <div className="flex justify-end gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+        <button type="button" className="btn-secondary" onClick={onDone}>Cancel</button>
+        <button type="submit" className="btn-primary" disabled={!title.trim() || invalidTimes}>
+          <Plus size={16} /> Add event
+        </button>
       </div>
     </form>
   );

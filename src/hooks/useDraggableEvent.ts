@@ -2,7 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import type { RefObject } from 'react';
 import type { TimelineEvent } from '../types/timeline';
 import { useTimelineStore } from '../store/timelineStore';
-import { calculateBestStart, calculateResizeLeft, calculateResizeRight } from '../utils/dragMath';
+import { toast, useUiStore } from '../store/uiStore';
+import { calculateBestStart, calculateResizeLeft, calculateResizeRight, snapTo } from '../utils/dragMath';
 
 export type DragMode = 'move' | 'resize-left' | 'resize-right' | null;
 
@@ -14,7 +15,10 @@ interface UseDraggableEventProps {
 }
 
 export function useDraggableEvent({ evt, maxEndTime, events, containerRef }: UseDraggableEventProps) {
-  const { updateEvent, events: allEvents } = useTimelineStore();
+  const updateEvent = useTimelineStore((s) => s.updateEvent);
+  const allEvents = useTimelineStore((s) => s.events);
+  const snapStep = useTimelineStore((s) => s.snapStep);
+  const setSelectedEventId = useUiStore((s) => s.setSelectedEventId);
   const [dragMode, setDragMode] = useState<DragMode>(null);
   const [dragOffsetMs, setDragOffsetMs] = useState(0);
   const [dragOffsetY, setDragOffsetY] = useState(0);
@@ -24,8 +28,9 @@ export function useDraggableEvent({ evt, maxEndTime, events, containerRef }: Use
   const startDragRef = useRef<{ pageX: number; pageY: number; startMs: number; endMs: number; widthPx: number; pxToMs: number } | null>(null);
 
   const handlePointerDown = (e: React.PointerEvent, mode: DragMode) => {
-    if ((e.target as HTMLElement).closest('button.delete-btn')) return;
+    if (e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
     e.preventDefault();
+    setSelectedEventId(evt.id);
     e.stopPropagation();
     
     const parent = containerRef.current?.parentElement;
@@ -55,10 +60,11 @@ export function useDraggableEvent({ evt, maxEndTime, events, containerRef }: Use
       if (!startDragRef.current) return;
       const { pageX, pageY, pxToMs, startMs, endMs } = startDragRef.current;
       const deltaMs = (e.pageX - pageX) * pxToMs;
+      const step = e.altKey ? 0 : snapStep;
 
       if (dragMode === 'move') {
         const duration = endMs - startMs;
-        const targetStart = startMs + deltaMs;
+        const targetStart = snapTo(startMs + deltaMs, step);
         
         let targetEvents = events;
         const elements = document.elementsFromPoint(e.clientX, e.clientY);
@@ -74,9 +80,11 @@ export function useDraggableEvent({ evt, maxEndTime, events, containerRef }: Use
         setDragOffsetMs(Math.round(bestStart) - startMs);
         setDragOffsetY(e.pageY - pageY);
       } else if (dragMode === 'resize-left') {
-        setResizeStartMs(calculateResizeLeft(startMs, endMs, deltaMs, events, evt.id));
+        const snappedDelta = snapTo(startMs + deltaMs, step) - startMs;
+        setResizeStartMs(calculateResizeLeft(startMs, endMs, snappedDelta, events, evt.id));
       } else if (dragMode === 'resize-right') {
-        setResizeEndMs(calculateResizeRight(startMs, endMs, deltaMs, events, evt.id));
+        const snappedDelta = snapTo(endMs + deltaMs, step) - endMs;
+        setResizeEndMs(calculateResizeRight(startMs, endMs, snappedDelta, events, evt.id));
       }
     };
 
@@ -87,11 +95,12 @@ export function useDraggableEvent({ evt, maxEndTime, events, containerRef }: Use
         const flowContainer = elements.find(el => el.hasAttribute('data-flow-id'));
         const newFlowId = flowContainer ? flowContainer.getAttribute('data-flow-id') || evt.flowId : evt.flowId;
         
-        updateEvent(evt.id, { 
+        const moved = updateEvent(evt.id, {
           flowId: newFlowId,
           startMs: evt.startMs + dragOffsetMs, 
-          endMs: evt.endMs + dragOffsetMs 
+          endMs: evt.endMs + dragOffsetMs,
         });
+        if (!moved) toast('Cannot move there: it overlaps another event.', 'error');
       } else if (dragMode === 'resize-left' && resizeStartMs !== evt.startMs) {
         updateEvent(evt.id, { startMs: resizeStartMs });
       } else if (dragMode === 'resize-right' && resizeEndMs !== evt.endMs) {
@@ -109,7 +118,7 @@ export function useDraggableEvent({ evt, maxEndTime, events, containerRef }: Use
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
     };
-  }, [dragMode, dragOffsetMs, dragOffsetY, resizeStartMs, resizeEndMs, evt, maxEndTime, events, allEvents, updateEvent]);
+  }, [dragMode, dragOffsetMs, dragOffsetY, resizeStartMs, resizeEndMs, evt, maxEndTime, events, allEvents, updateEvent, snapStep]);
 
   let currentStart = evt.startMs;
   let currentEnd = evt.endMs;

@@ -1,35 +1,62 @@
+import { motion, MotionConfig } from 'motion/react';
 import { TimelineContainer } from './components/TimelineContainer';
 import { Controls } from './components/Controls';
-import { TimelineSettings } from './components/ControlsSection/TimelineSettings';
 import { DataExportImport } from './components/ControlsSection/DataExportImport';
 import { UndoRedoControls } from './components/ControlsSection/UndoRedoControls';
 import { ClearAllButton } from './components/ControlsSection/ClearAllButton';
+import { ThemeToggle } from './components/ControlsSection/ThemeToggle';
+import { SearchBox } from './components/ControlsSection/SearchBox';
+import { ShortcutsHelp } from './components/ControlsSection/ShortcutsHelp';
+import { EventEditDialog } from './components/EventEditDialog';
+import { ConfirmDialog } from './components/ui/ConfirmDialog';
+import { Toaster } from './components/ui/Toaster';
 import { AppTitle } from './components/AppTitle';
-import './index.css';
+import { useTheme } from './hooks/useTheme';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+
+const Divider = () => <div className="mx-1 h-6 w-px bg-slate-200 dark:bg-slate-800" />;
+
+const section = (delay: number) => ({
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.35, delay, ease: 'easeOut' as const },
+});
 
 function App() {
+  useTheme();
+  useKeyboardShortcuts();
+
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="w-[90%] mx-auto">
-        <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <AppTitle />
-          <div className="flex gap-4 items-end">
-            <TimelineSettings />
-            <UndoRedoControls />
-            <div className="flex items-center">
-              <DataExportImport />
-              <ClearAllButton />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,var(--color-indigo-100),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--color-indigo-500)_12%,transparent),transparent_55%)]">
+        <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-950/90">
+          <div className="flex h-16 items-center gap-3 px-4 md:px-8">
+            <AppTitle />
+            <div className="flex flex-1 justify-center px-2">
+              <SearchBox />
             </div>
+            <UndoRedoControls />
+            <Divider />
+            <DataExportImport />
+            <ShortcutsHelp />
+            <ClearAllButton />
+            <Divider />
+            <ThemeToggle />
           </div>
         </header>
 
-        <Controls />
-
-        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
-          <TimelineContainer />
-        </div>
+        <main className="space-y-4 px-4 py-6 md:px-8">
+          <motion.div {...section(0)}><Controls /></motion.div>
+          <motion.div {...section(0.05)}><TimelineContainer /></motion.div>
+          <p className="text-center text-xs text-slate-400 dark:text-slate-500">
+            Double-click empty row space to add an event · drag a row's bottom edge to resize all rows
+          </p>
+        </main>
       </div>
-    </div>
+      <EventEditDialog />
+      <ConfirmDialog />
+      <Toaster />
+    </MotionConfig>
   );
 }
 

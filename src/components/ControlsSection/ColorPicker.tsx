@@ -1,54 +1,30 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Check } from 'lucide-react';
 import { PREDEFINED_COLORS } from '../../constants/colors';
+import { cn } from '../../utils/cn';
 
-interface ColorPickerProps {
-  eventColor: string;
-  setEventColor: (color: string) => void;
+interface ColorSwatchesProps {
+  value: string;
+  onChange: (color: string) => void;
   className?: string;
 }
 
-export const ColorPicker: React.FC<ColorPickerProps> = ({ eventColor, setEventColor, className }) => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <div className={`relative block ${className || ''}`}>
+export const ColorSwatches: React.FC<ColorSwatchesProps> = ({ value, onChange, className }) => (
+  <div className={cn('grid grid-cols-8 gap-1.5', className)}>
+    {PREDEFINED_COLORS.map((color) => (
       <button
+        key={color}
         type="button"
-        className="w-full h-full min-w-[28px] min-h-[28px] rounded border border-black/10 cursor-pointer hover:border-black/30 transition-colors shadow-sm block"
-        style={{ backgroundColor: eventColor }}
-        onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}
-      />
-      
-      {isOpen && (
-        <>
-          <div
-            className="fixed inset-0 z-40"
-            onClick={(e) => { e.stopPropagation(); setIsOpen(false); }}
-          />
-          <div className="absolute right-0 bottom-full mb-2 bg-white shadow-xl border border-gray-200 p-2 rounded-md z-50 w-48 max-w-[200px]">
-            <div className="flex flex-wrap gap-1.5 items-center justify-center">
-              {PREDEFINED_COLORS.map(color => (
-                <button
-                  key={color}
-                  type="button"
-                  className={`w-5 h-5 rounded-[3px] cursor-pointer border ${
-                    eventColor === color
-                      ? 'border-gray-800 scale-110 shadow-sm'
-                      : 'border-black/10 hover:scale-110'
-                  } transition-transform`}
-                  style={{ backgroundColor: color }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setEventColor(color);
-                    setIsOpen(false);
-                  }}
-                  title={color}
-                />
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-    </div>
-  );
-};
+        title={color}
+        onClick={() => onChange(color)}
+        className={cn(
+          'relative flex size-6 items-center justify-center rounded-md ring-1 ring-slate-900/10 transition hover:scale-110',
+          value === color && 'ring-2 ring-indigo-500 ring-offset-1 ring-offset-white dark:ring-offset-slate-900'
+        )}
+        style={{ backgroundColor: color }}
+      >
+        {value === color && <Check size={12} className="text-slate-800" />}
+      </button>
+    ))}
+  </div>
+);

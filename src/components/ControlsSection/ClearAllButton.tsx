@@ -1,24 +1,28 @@
 import React from 'react';
 import { Trash2 } from 'lucide-react';
 import { useTimelineStore } from '../../store/timelineStore';
+import { confirmDialog, useUiStore } from '../../store/uiStore';
 
 export const ClearAllButton: React.FC = () => {
-  const clearAll = useTimelineStore((state) => state.clearAll);
+  const clearAll = useTimelineStore((s) => s.clearAll);
+  const isEmpty = useTimelineStore((s) => s.flows.length === 0 && s.events.length === 0);
 
-  const handleClearAll = () => {
-    if (window.confirm('Are you sure you want to delete all flows and events? This action cannot be undone.')) {
+  const handleClearAll = async () => {
+    const ok = await confirmDialog({
+      title: 'Clear everything?',
+      message: 'All flows and events will be deleted. You can undo this with Undo.',
+      confirmLabel: 'Clear all',
+      danger: true,
+    });
+    if (ok) {
       clearAll();
+      useUiStore.getState().setSelectedEventId(null);
     }
   };
 
   return (
-    <button
-      onClick={handleClearAll}
-      className="p-1.5 rounded bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition-colors flex items-center justify-center ml-2"
-      title="Clear All Data"
-    >
-      <Trash2 size={16} />
+    <button onClick={handleClearAll} disabled={isEmpty} className="icon-btn hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10" title="Clear all data">
+      <Trash2 size={18} />
     </button>
   );
 };
-

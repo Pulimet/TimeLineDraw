@@ -11,4 +11,7 @@ export interface TimelineEvent {
   startMs: number;
   endMs: number;
   color: string;
+  notes?: string;
 }
+
+export type ThemePreference = 'system' | 'light' | 'dark';

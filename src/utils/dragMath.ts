@@ -76,3 +76,17 @@ export function calculateResizeRight(startMs: number, endMs: number, deltaMs: nu
   if (newEnd < startMs + 50) newEnd = startMs + 50;
   return Math.round(newEnd);
 }
+
+export const snapTo = (value: number, step: number) =>
+  step > 0 ? Math.round(value / step) * step : value;
+
+/** Earliest start (>= 0) where an event of `duration` fits without overlapping `events`. */
+export function findFreeSlot(events: TimelineEvent[], duration: number): number {
+  const sorted = [...events].sort((a, b) => a.startMs - b.startMs);
+  let cursor = 0;
+  for (const e of sorted) {
+    if (e.startMs - cursor >= duration) break;
+    cursor = Math.max(cursor, e.endMs);
+  }
+  return cursor;
+}

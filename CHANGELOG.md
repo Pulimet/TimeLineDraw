@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Row Height**: Global row height (28 to 160 px) via a toolbar slider or by dragging any row's bottom edge. Persisted, undoable, and included in JSON export.
+- **Text Size**: Scale flow and event text from 20% to 200%. Persisted, undoable, and included in JSON export.
+- **Duplicate Flow**: Copy a flow with all its events; the copy is inserted right after the original.
+- **Dark Mode**: System, light, and dark themes with a header toggle; applied before first paint to avoid flashing.
+- **Search**: Filter and highlight events by title or notes (`/` to focus), with a match count.
+- **Event Edit Dialog**: Edit title, flow, start, end, color, and notes in a modal; notes show in the event tooltip.
+- **Snap to Grid**: Optional snapping for drag and resize (Off, 10 ms to 1 s); hold `Alt` to bypass.
+- **Keyboard Shortcuts**: Select an event and press `Enter` to edit, `Mod+D` to duplicate, `Delete` to remove, arrow keys to nudge (`Shift` for larger steps), `Esc` to deselect. A shortcuts popover lists them all.
+- **Image Export**: Export the timeline as PNG or SVG from the new File menu.
+- **Quick Add**: Double-click empty row space to add an event at that time.
+- **Show/Hide All Flows**: Toggle every flow's visibility from the timeline header.
+- **Sample Timeline**: Load a sample from the empty state.
+- **Toasts and Dialogs**: Non-blocking toasts and an animated confirm dialog replace `alert`/`window.confirm`.
 - **Flow Column Resizing**: The flow title column can be resized by dragging the edge of its header; the width persists in `localStorage` (not included in JSON export).
 - **Flow Visibility**: Added a toggle to hide/show individual flows.
 - **Flow Rename**: Double-click a flow title to rename it inline.
@@ -28,6 +41,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Add Flow / Add Event**: The always-visible New flow and New event cards are replaced by toolbar buttons that open them as dialogs. The event dialog preselects the most recently edited or selected flow and its next free slot.
+- **Visual Settings**: The settings card is hidden by default and toggled with a Visual settings button, with an expand/collapse animation.
+- **UI/UX Redesign**: New card-based layout, sticky glass header, refreshed typography, and animations (via `motion`) for rows, events, dialogs, menus, and toasts. Respects reduced-motion settings.
+- **Event Actions on Narrow Events**: When an event is narrower than its Edit/Copy/Delete buttons, the buttons float above the event instead of covering it.
+- **Adaptive Time Axis**: Tick spacing adapts to zoom and duration, with minor grid lines.
+- **Dependencies**: Upgraded all packages to the latest stable versions (Vite 8, Tailwind CSS 4, ESLint 10, TypeScript 6, lucide-react 1, uuid 14, and more). Tailwind now runs through `@tailwindcss/vite`; PostCSS and Autoprefixer were removed.
+- **Bundle Splitting**: React and other vendor code are split into separate chunks.
 - **Color Selection Popover UI**: Transformed the static color palette into a dynamic, expandable modal picker to conserve space and enhance the interface flow.
 - **Event Edit UI**: Rewrote the inline editing form to sit atop a crisp, shadowed border background, ensuring maximal legibility against multiple underlying flows.
 - **Color Selection UI**: Replaced native color inputs with robust inline color swatches and expanded predefined palette to 24 colors.
@@ -39,6 +59,10 @@ All notable changes to this project will be documented in this file.
 - **Performance/State**: Eliminated unnecessary `useEffect` calls in flow ID selection and improved event dragging logic.
 
 ### Fixed
-
+- **Floating Event Actions**: Edit/Copy/Delete buttons shown above narrow events no longer disappear when the pointer moves onto them (the previous row's resize strip was intercepting the hover).
+- **Event Times at Small Text Sizes**: Duration and start/end times are shown whenever they fit, based on the actual event width, row height and text size, instead of fixed pixel thresholds. Flow stats text now scales with text size too.
+- **Event Copy Title**: Duplicating an event keeps its original title instead of appending "(Copy)".
+- **Security Audit**: Resolved all `npm audit` vulnerabilities (vite, uuid, zod, launch-editor).
+- **Invalid Event Times**: Updates with an end time at or before the start time are rejected.
 - **Lockfile Registry**: `package-lock.json` now references only the public npm registry. Added `lockfile:fix`/`lockfile:check` scripts, a pre-commit hook, and a CI check; CI uses `npm ci` with the lockfile again.
 - **CI Builds**: Fixed CI proxy and type mapping errors (bypassing tsc on CI and using npm install instead of npm ci).

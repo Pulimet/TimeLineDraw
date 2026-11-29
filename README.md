@@ -4,36 +4,42 @@ Interactive timeline editor built with React + TypeScript.
 
 ## What it does
 
-- Create, rename, reorder, hide/show, and delete **flows** (rows)
-- Add, move (including across flows), resize, edit, duplicate, and delete **events**
+- Add flows and events from **New flow** / **New event** buttons that open dialogs
+- Create, rename, reorder, duplicate, hide/show (individually or all), and delete **flows** (rows)
+- Add, move (including across flows), resize, edit, duplicate, and delete **events**; add notes shown in tooltips
 - Prevent overlapping events inside the same flow
-- Configure timeline max duration and zoom scale
-- Resize the flow title column
-- Export/import timeline JSON data
+- Configure, in a collapsible **Visual settings** panel (hidden by default), max duration, zoom, **row height** (28 to 160 px), **text size** (20% to 200%), and snap-to-grid
+- Resize rows by dragging any row's bottom edge, and the flow title column by dragging its header edge
+- Search events by title or notes
+- Light, dark, and system themes, with animations that respect reduced-motion settings
+- Export/import timeline JSON; export the timeline as PNG or SVG
 - Persist timeline state in `localStorage`
-- Undo and redo changes (`Cmd/Ctrl+Z`, `Cmd/Ctrl+Shift+Z`, `Cmd/Ctrl+Y`)
-- Clear all flows and events at once
+- Undo and redo changes, plus keyboard shortcuts (see below)
+- Clear all flows and events at once, or load a sample timeline
 
 ## Tech stack
 
 - React 19 + TypeScript
-- Vite
-- Tailwind CSS 3.4 (via PostCSS)
+- Vite 8
+- Tailwind CSS 4 (via `@tailwindcss/vite`)
+- `motion` for animations
 - Zustand (`persist` middleware), along with `zundo` for Undo/Redo tracking
 - `@dnd-kit` for flow reordering
+- `html-to-image` for PNG/SVG export
 - `lucide-react` for icons
 
 ## Project structure
 
-- `src/store/timelineStore.ts` - global state/actions and persistence
-- `src/types/timeline.ts` - core data types (`Flow`, `TimelineEvent`)
-- `src/components/` - UI components (rows, events, edit overlay)
-  - `ControlsSection/` - forms, settings, color picker, import/export, undo/redo, clear all
+- `src/store/timelineStore.ts` - persisted state/actions (data and view settings) with undo history
+- `src/store/uiStore.ts` - transient UI state: selection, editing, search, toasts, confirm dialog
+- `src/types/timeline.ts` - core data types (`Flow`, `TimelineEvent`, `ThemePreference`)
+- `src/components/` - UI components (rows, events, edit dialog, empty state)
+  - `ControlsSection/` - add-flow/add-event dialog forms, visual settings panel, color picker, file menu, search, theme, shortcuts, undo/redo, clear all
   - `Timeline/` - axis and grid
-- `src/hooks/useDraggableEvent.ts` - event drag/resize behavior (pointer events)
-- `src/hooks/useTimelineLayout.ts` - timeline end time and axis tick calculation
-- `src/constants/colors.ts` - predefined event color palette
-- `src/utils/` - overlap and drag math helpers
+  - `ui/` - modal, popover, toaster, confirm dialog
+- `src/hooks/` - `useDraggableEvent` (drag/resize/snap), `useTimelineLayout` (adaptive ticks), `useKeyboardShortcuts`, `useTheme`
+- `src/constants/` - color palette, layout limits, shortcuts, sample data
+- `src/utils/` - overlap, drag math, formatting, import validation, class merging
 
 ## Data model
 
@@ -56,6 +62,7 @@ interface TimelineEvent {
   startMs: number;
   endMs: number;
   color: string;
+  notes?: string;
 }
 ```
 
@@ -97,19 +104,30 @@ Local installs may use a corporate registry configured in `~/.npmrc`. The commit
 
 ## Usage
 
-1. Add a flow. Double-click its title to rename; use the eye icon to hide/show it; drag the grip to reorder.
-2. Add an event to a flow with a title, `startMs` / `endMs`, and a color from the picker popover.
-3. Drag the event body to move it horizontally or vertically across different flows.
-4. Drag left/right event handles to resize.
-5. Hover over an event to reveal Edit, Duplicate, and Delete tools.
-6. Drag the right edge of the flow column header (axis row) to resize the flow title column.
-7. Use Export/Import to save/load timeline JSON.
+1. Add a flow. Double-click its title to rename; hover it to duplicate, hide/show, or delete; drag the grip to reorder.
+2. Add an event with the form, or double-click empty row space to add one at that time.
+3. Drag the event body to move it horizontally or vertically across flows. Drag its left/right handles to resize. Hold `Alt` to bypass snapping.
+4. Hover or select an event to reveal Edit, Duplicate, and Delete. On narrow events the buttons appear above the event.
+5. Use the view toolbar to change zoom, row height, text size, and snap. Drag a row's bottom edge to resize all rows.
+6. Use the **File** menu to import/export JSON or export a PNG/SVG image.
+
+### Keyboard shortcuts
+
+| Action | Keys |
+| --- | --- |
+| Undo / redo | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` or `Cmd/Ctrl+Y` |
+| Focus search | `/` |
+| Edit selected event | `Enter` |
+| Duplicate selected event | `Cmd/Ctrl+D` |
+| Delete selected event | `Delete` / `Backspace` |
+| Nudge selected event | Left/Right arrows (`Shift` for larger steps) |
+| Deselect / close | `Esc` |
 
 ## Persistence
 
-State is stored under the key `timeline-storage` in browser `localStorage` (flows, events, max duration, zoom, and flow column width).
+State is stored under the key `timeline-storage` in browser `localStorage` (flows, events, max duration, zoom, flow column width, row height, text size, snap step, and theme).
 
-Exported JSON contains `flows`, `events`, `maxDuration`, and `zoom`. Import requires `flows` and `events`.
+Exported JSON contains `flows`, `events`, `maxDuration`, `zoom`, `rowHeight`, and `textScale`. Import requires `flows` and `events`; other values are validated and clamped.
 
 ## Deployment
 
