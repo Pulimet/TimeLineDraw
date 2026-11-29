@@ -22,8 +22,9 @@ export const DataExportImport: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleExportJson = () => {
-    const { flows, events, maxDuration, zoom, rowHeight, textScale } = useTimelineStore.getState();
-    const json = JSON.stringify({ flows, events, maxDuration, zoom, rowHeight, textScale }, null, 2);
+    const { flows, events, maxDuration, zoom, rowHeight, textScale, showDuration, showRange } =
+      useTimelineStore.getState();
+    const json = JSON.stringify({ flows, events, maxDuration, zoom, rowHeight, textScale, showDuration, showRange }, null, 2);
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     download(url, `timeline-data-${fileStamp()}.json`);
     URL.revokeObjectURL(url);

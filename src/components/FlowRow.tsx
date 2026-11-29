@@ -8,7 +8,7 @@ import { beginHistoryBatch, useTimelineStore } from '../store/timelineStore';
 import { confirmDialog, toast, useUiStore } from '../store/uiStore';
 import { DraggableEvent } from './DraggableEvent';
 import { calculateBestStart, snapTo } from '../utils/dragMath';
-import { DEFAULT_EVENT_DURATION, EVENT_INSET_Y, HIDDEN_ROW_HEIGHT, durationBlockHeight, rangeBlockHeight } from '../constants/layout';
+import { DEFAULT_EVENT_DURATION, HIDDEN_ROW_HEIGHT, fitRowHeight } from '../constants/layout';
 import { PREDEFINED_COLORS } from '../constants/colors';
 import { formatMs } from '../utils/format';
 import { cn } from '../utils/cn';
@@ -30,6 +30,8 @@ export const FlowRow: React.FC<FlowRowProps> = ({ flow, events, maxEndTime, visi
   const flowColumnWidth = useTimelineStore((s) => s.flowColumnWidth);
   const rowHeight = useTimelineStore((s) => s.rowHeight);
   const textScale = useTimelineStore((s) => s.textScale);
+  const durationEnabled = useTimelineStore((s) => s.showDuration);
+  const rangeEnabled = useTimelineStore((s) => s.showRange);
   const setRowHeight = useTimelineStore((s) => s.setRowHeight);
   const snapStep = useTimelineStore((s) => s.snapStep);
   const totalEvents = useTimelineStore((s) => s.events.length);
@@ -221,8 +223,8 @@ export const FlowRow: React.FC<FlowRowProps> = ({ flow, events, maxEndTime, visi
                   evt={evt}
                   maxEndTime={maxEndTime}
                   events={events}
-                  showDuration={rowHeight - EVENT_INSET_Y * 2 >= durationBlockHeight(textScale)}
-                  showRange={rowHeight - EVENT_INSET_Y * 2 >= rangeBlockHeight(textScale)}
+                  showDuration={durationEnabled && rowHeight >= fitRowHeight(textScale, true, false)}
+                  showRange={rangeEnabled && rowHeight >= fitRowHeight(textScale, durationEnabled, true)}
                 />
               ))}
             </AnimatePresence>

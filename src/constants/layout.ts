@@ -18,6 +18,13 @@ export const EVENT_RANGE_PX = 7;
 /** Horizontal padding inside an event (Tailwind `px-2`). */
 export const EVENT_PADDING_X = 16;
 
+/** Row height needed to show the title and the enabled time lines at a text scale (percent). */
+export const fitRowHeight = (textScale: number, showDuration: boolean, showRange: boolean) =>
+  Math.ceil(
+    (EVENT_TITLE_PX + (showDuration ? EVENT_TIMES_PX : 0) + (showRange ? EVENT_RANGE_PX : 0)) * 1.25 * (textScale / 100) +
+      2 + EVENT_INSET_Y * 2
+  );
+
 /** Height needed for the title plus the duration line at a given text scale (percent). */
 export const durationBlockHeight = (textScale: number) =>
   (EVENT_TITLE_PX + EVENT_TIMES_PX) * 1.25 * (textScale / 100) + 2;

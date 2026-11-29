@@ -119,7 +119,7 @@ export const DraggableEvent: React.FC<DraggableEventProps> = ({ evt, maxEndTime,
             {durationText}
           </span>
         )}
-        {showDuration && showRange && width >= timesTextWidth(rangeText, textScale, EVENT_RANGE_PX) && (
+        {showRange && width >= timesTextWidth(rangeText, textScale, EVENT_RANGE_PX) && (
           <span
             className="max-w-full truncate font-mono leading-tight text-slate-700/70 tabular-nums"
             style={{ fontSize: 'calc(7px * var(--text-scale, 1))' }}

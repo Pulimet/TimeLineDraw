@@ -15,6 +15,8 @@ export interface TimelineData {
   zoom: number;
   rowHeight: number;
   textScale: number;
+  showDuration: boolean;
+  showRange: boolean;
 }
 
 interface TimelineState extends TimelineData {
@@ -25,6 +27,10 @@ interface TimelineState extends TimelineData {
   setRowHeight: (height: number) => void;
   setTextScale: (scale: number) => void;
   setSnapStep: (step: number) => void;
+  setShowDuration: (show: boolean) => void;
+  setShowRange: (show: boolean) => void;
+  /** Sets max time to the latest event end rounded up to a whole second. */
+  fitMaxDuration: () => void;
   setTheme: (theme: ThemePreference) => void;
   resetView: () => void;
   addFlow: (title: string) => void;
@@ -54,6 +60,8 @@ const undoable = (state: TimelineState) => ({
   flowColumnWidth: state.flowColumnWidth,
   rowHeight: state.rowHeight,
   textScale: state.textScale,
+  showDuration: state.showDuration,
+  showRange: state.showRange,
 });
 
 export const useTimelineStore = create<TimelineState>()(
@@ -68,6 +76,8 @@ export const useTimelineStore = create<TimelineState>()(
         rowHeight: ROW_HEIGHT.default,
         textScale: TEXT_SCALE.default,
         snapStep: 0,
+        showDuration: true,
+        showRange: true,
         theme: 'system',
 
         setFlowColumnWidth: (w) =>
@@ -75,6 +85,13 @@ export const useTimelineStore = create<TimelineState>()(
         setRowHeight: (h) => set({ rowHeight: clamp(Math.round(h), ROW_HEIGHT.min, ROW_HEIGHT.max) }),
         setTextScale: (s) => set({ textScale: clamp(Math.round(s), TEXT_SCALE.min, TEXT_SCALE.max) }),
         setSnapStep: (snapStep) => set({ snapStep: Math.max(0, snapStep) }),
+        setShowDuration: (showDuration) => set({ showDuration }),
+        setShowRange: (showRange) => set({ showRange }),
+        fitMaxDuration: () =>
+          set((state) => {
+            const end = Math.max(0, ...state.events.map((e) => e.endMs));
+            return { maxDuration: clamp(Math.ceil(end / 1000) * 1000, 5000, 30000) };
+          }),
         setTheme: (theme) => set({ theme }),
         resetView: () => set({ zoom: 1, rowHeight: ROW_HEIGHT.default, textScale: TEXT_SCALE.default }),
         setMaxDuration: (maxDuration) => set({ maxDuration }),

@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Visual settings**: Buttons to auto fit row height and max time (whole seconds), plus toggles to show/hide event duration and from/to range. Persisted, undoable, and exported.
 - **README screenshot**: Added `docs/screenshot.png`.
 - **Event times**: Events show the duration and, on a separate line below it, the `from → to` range.
 - **Row Height**: Global row height (28 to 160 px, default 80 px) via a toolbar slider or by dragging any row's bottom edge. Persisted, undoable, and included in JSON export.

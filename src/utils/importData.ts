@@ -24,6 +24,8 @@ export function parseImport(raw: unknown): Partial<TimelineData> | null {
     zoom: clamp(num(data.zoom, 1), 0.1, 5),
     rowHeight: clamp(num(data.rowHeight, ROW_HEIGHT.default), ROW_HEIGHT.min, ROW_HEIGHT.max),
     textScale: clamp(num(data.textScale, TEXT_SCALE.default), TEXT_SCALE.min, TEXT_SCALE.max),
+    showDuration: data.showDuration !== false,
+    showRange: data.showRange !== false,
   };
 }
 
