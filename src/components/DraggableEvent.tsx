@@ -50,7 +50,7 @@ export const DraggableEvent: React.FC<DraggableEventProps> = ({ evt, maxEndTime,
     !query || evt.title.toLowerCase().includes(query) || !!evt.notes?.toLowerCase().includes(query);
   const color = evt.color || '#bfdbfe';
   const durationText = formatMs(currentEnd - currentStart);
-  const fullTimesText = `${formatMs(currentStart)} → ${formatMs(currentEnd)} · ${durationText}`;
+  const rangeText = `${formatMs(currentStart)} → ${formatMs(currentEnd)}`;
 
   const handleDuplicate = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -115,7 +115,15 @@ export const DraggableEvent: React.FC<DraggableEventProps> = ({ evt, maxEndTime,
             className="mt-0.5 max-w-full truncate font-mono leading-tight text-slate-700/80 tabular-nums"
             style={{ fontSize: 'calc(9px * var(--text-scale, 1))' }}
           >
-            {width >= timesTextWidth(fullTimesText, textScale) ? fullTimesText : durationText}
+            {durationText}
+          </span>
+        )}
+        {showTimes && width >= timesTextWidth(rangeText, textScale) && (
+          <span
+            className="max-w-full truncate font-mono leading-tight text-slate-700/80 tabular-nums"
+            style={{ fontSize: 'calc(9px * var(--text-scale, 1))' }}
+          >
+            {rangeText}
           </span>
         )}
       </div>

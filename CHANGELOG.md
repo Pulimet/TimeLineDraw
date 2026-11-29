@@ -5,7 +5,8 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
-- **Row Height**: Global row height (28 to 160 px) via a toolbar slider or by dragging any row's bottom edge. Persisted, undoable, and included in JSON export.
+- **Event times**: Events show the duration and, on a separate line below it, the `from → to` range.
+- **Row Height**: Global row height (28 to 160 px, default 80 px) via a toolbar slider or by dragging any row's bottom edge. Persisted, undoable, and included in JSON export.
 - **Text Size**: Scale flow and event text from 20% to 200%. Persisted, undoable, and included in JSON export.
 - **Duplicate Flow**: Copy a flow with all its events; the copy is inserted right after the original.
 - **Dark Mode**: System, light, and dark themes with a header toggle; applied before first paint to avoid flashing.

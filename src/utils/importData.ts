@@ -20,8 +20,8 @@ export function parseImport(raw: unknown): Partial<TimelineData> | null {
   return {
     flows: data.flows,
     events: data.events.map((e) => ({ ...e, color: e.color || '#bfdbfe' })),
-    maxDuration: Math.max(1000, num(data.maxDuration, 10000)),
-    zoom: clamp(num(data.zoom, 1), 1, 5),
+    maxDuration: clamp(num(data.maxDuration, 10000), 5000, 30000),
+    zoom: clamp(num(data.zoom, 1), 0.1, 5),
     rowHeight: clamp(num(data.rowHeight, ROW_HEIGHT.default), ROW_HEIGHT.min, ROW_HEIGHT.max),
     textScale: clamp(num(data.textScale, TEXT_SCALE.default), TEXT_SCALE.min, TEXT_SCALE.max),
   };

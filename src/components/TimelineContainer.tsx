@@ -50,7 +50,7 @@ export const TimelineContainer: React.FC = () => {
         <div
           id={TIMELINE_EXPORT_ID}
           className="relative flex min-w-[800px] flex-col bg-white dark:bg-slate-900"
-          style={{ width: `${Math.max(100, zoom * 100)}%`, '--text-scale': textScale / 100 } as React.CSSProperties}
+          style={{ width: `${zoom * 100}%`, '--text-scale': textScale / 100 } as React.CSSProperties}
         >
           <TimelineAxis ticks={ticks} maxEndTime={maxEndTime} />
           {flows.length === 0 ? (

@@ -8,7 +8,7 @@ Interactive timeline editor built with React + TypeScript.
 - Create, rename, reorder, duplicate, hide/show (individually or all), and delete **flows** (rows)
 - Add, move (including across flows), resize, edit, duplicate, and delete **events**; add notes shown in tooltips
 - Prevent overlapping events inside the same flow
-- Configure, in a collapsible **Visual settings** panel (hidden by default), max duration, zoom, **row height** (28 to 160 px), **text size** (20% to 200%), and snap-to-grid
+- Configure, in a collapsible **Visual settings** panel (hidden by default), max time (5 to 30 s slider), zoom (0.1x to 5x), **row height** (28 to 160 px, default 80), **text size** (20% to 200%), and snap-to-grid
 - Resize rows by dragging any row's bottom edge, and the flow title column by dragging its header edge
 - Search events by title or notes
 - Light, dark, and system themes, with animations that respect reduced-motion settings

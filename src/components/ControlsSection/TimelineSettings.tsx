@@ -67,21 +67,10 @@ export const TimelineSettings: React.FC = () => {
 
   return (
     <section className="card flex flex-wrap items-end gap-x-6 gap-y-4 px-4 py-3">
-      <label className="flex w-36 flex-col gap-1.5">
-        <span className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
-          <Timer size={14} /> Max time (ms)
-        </span>
-        <input
-          type="number"
-          className="input-base h-8 tabular-nums"
-          value={maxDuration}
-          step={100}
-          min={1000}
-          onChange={(e) => setMaxDuration(Math.max(1000, Number(e.target.value)))}
-        />
-      </label>
+      <RangeField icon={<Timer size={14} />} label="Max time" display={`${maxDuration / 1000}s`}
+        min={5000} max={30000} step={1000} value={maxDuration} onChange={setMaxDuration} />
       <RangeField icon={<MoveHorizontal size={14} />} label="Zoom" display={`${zoom.toFixed(1)}x`}
-        min={1} max={5} step={0.1} value={zoom} onChange={setZoom} />
+        min={0.1} max={5} step={0.1} value={zoom} onChange={setZoom} />
       <RangeField icon={<Rows3 size={14} />} label="Row height" display={`${rowHeight}px`}
         min={ROW_HEIGHT.min} max={ROW_HEIGHT.max} step={1} value={rowHeight} onChange={setRowHeight} />
       <RangeField icon={<Type size={14} />} label="Text size" display={`${textScale}%`}

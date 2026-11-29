@@ -1,4 +1,4 @@
-export const ROW_HEIGHT = { min: 28, max: 160, default: 56 } as const;
+export const ROW_HEIGHT = { min: 28, max: 160, default: 80 } as const;
 export const TEXT_SCALE = { min: 20, max: 200, default: 100 } as const;
 export const FLOW_COLUMN_WIDTH = { min: 120, max: 600, default: 220 } as const;
 export const HIDDEN_ROW_HEIGHT = 32;
@@ -19,7 +19,7 @@ export const EVENT_PADDING_X = 16;
 
 /** Height needed for the title plus the times line at a given text scale (percent). */
 export const timesBlockHeight = (textScale: number) =>
-  (EVENT_TITLE_PX + EVENT_TIMES_PX) * 1.25 * (textScale / 100) + 2;
+  (EVENT_TITLE_PX + EVENT_TIMES_PX * 2) * 1.25 * (textScale / 100) + 2;
 
 /** Approximate width of monospace text at the event times font size. */
 export const timesTextWidth = (text: string, textScale: number) =>
