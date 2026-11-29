@@ -42,6 +42,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Zoom and Max time**: Zoom now ranges from 0.1x to 5x; Max time is a 5 to 30 s slider.
 - **Add Flow / Add Event**: The always-visible New flow and New event cards are replaced by toolbar buttons that open them as dialogs. The event dialog preselects the most recently edited or selected flow and its next free slot.
 - **Visual Settings**: The settings card is hidden by default and toggled with a Visual settings button, with an expand/collapse animation.
 - **UI/UX Redesign**: New card-based layout, sticky glass header, refreshed typography, and animations (via `motion`) for rows, events, dialogs, menus, and toasts. Respects reduced-motion settings.
