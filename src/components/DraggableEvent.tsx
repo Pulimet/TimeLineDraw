@@ -7,13 +7,14 @@ import { confirmDialog, toast, useUiStore } from '../store/uiStore';
 import { useDraggableEvent } from '../hooks/useDraggableEvent';
 import { cn } from '../utils/cn';
 import { formatMs } from '../utils/format';
-import { timesTextWidth } from '../constants/layout';
+import { EVENT_RANGE_PX, timesTextWidth } from '../constants/layout';
 
 interface DraggableEventProps {
   evt: TimelineEvent;
   maxEndTime: number;
   events: TimelineEvent[];
-  showTimes: boolean;
+  showDuration: boolean;
+  showRange: boolean;
 }
 
 const ActionButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> = ({ className, ...props }) => (
@@ -24,7 +25,7 @@ const ActionButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> = ({
   />
 );
 
-export const DraggableEvent: React.FC<DraggableEventProps> = ({ evt, maxEndTime, events, showTimes }) => {
+export const DraggableEvent: React.FC<DraggableEventProps> = ({ evt, maxEndTime, events, showDuration, showRange }) => {
   const removeEvent = useTimelineStore((s) => s.removeEvent);
   const duplicateEvent = useTimelineStore((s) => s.duplicateEvent);
   const isSelected = useUiStore((s) => s.selectedEventId === evt.id);
@@ -110,7 +111,7 @@ export const DraggableEvent: React.FC<DraggableEventProps> = ({ evt, maxEndTime,
         >
           {evt.title}
         </span>
-        {showTimes && width >= timesTextWidth(durationText, textScale) && (
+        {showDuration && width >= timesTextWidth(durationText, textScale) && (
           <span
             className="mt-0.5 max-w-full truncate font-mono leading-tight text-slate-700/80 tabular-nums"
             style={{ fontSize: 'calc(9px * var(--text-scale, 1))' }}
@@ -118,10 +119,10 @@ export const DraggableEvent: React.FC<DraggableEventProps> = ({ evt, maxEndTime,
             {durationText}
           </span>
         )}
-        {showTimes && width >= timesTextWidth(rangeText, textScale) && (
+        {showDuration && showRange && width >= timesTextWidth(rangeText, textScale, EVENT_RANGE_PX) && (
           <span
-            className="max-w-full truncate font-mono leading-tight text-slate-700/80 tabular-nums"
-            style={{ fontSize: 'calc(9px * var(--text-scale, 1))' }}
+            className="max-w-full truncate font-mono leading-tight text-slate-700/70 tabular-nums"
+            style={{ fontSize: 'calc(7px * var(--text-scale, 1))' }}
           >
             {rangeText}
           </span>

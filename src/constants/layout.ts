@@ -14,13 +14,18 @@ export const EVENT_INSET_Y = 4;
 /** Base event font sizes (px) at 100% text size. */
 export const EVENT_TITLE_PX = 12;
 export const EVENT_TIMES_PX = 9;
+export const EVENT_RANGE_PX = 7;
 /** Horizontal padding inside an event (Tailwind `px-2`). */
 export const EVENT_PADDING_X = 16;
 
-/** Height needed for the title plus the times line at a given text scale (percent). */
-export const timesBlockHeight = (textScale: number) =>
-  (EVENT_TITLE_PX + EVENT_TIMES_PX * 2) * 1.25 * (textScale / 100) + 2;
+/** Height needed for the title plus the duration line at a given text scale (percent). */
+export const durationBlockHeight = (textScale: number) =>
+  (EVENT_TITLE_PX + EVENT_TIMES_PX) * 1.25 * (textScale / 100) + 2;
+
+/** Height needed for the title, duration and from/to lines at a given text scale (percent). */
+export const rangeBlockHeight = (textScale: number) =>
+  (EVENT_TITLE_PX + EVENT_TIMES_PX + EVENT_RANGE_PX) * 1.25 * (textScale / 100) + 2;
 
 /** Approximate width of monospace text at the event times font size. */
-export const timesTextWidth = (text: string, textScale: number) =>
-  text.length * EVENT_TIMES_PX * 0.62 * (textScale / 100) + EVENT_PADDING_X;
+export const timesTextWidth = (text: string, textScale: number, px = EVENT_TIMES_PX) =>
+  text.length * px * 0.62 * (textScale / 100) + EVENT_PADDING_X;
