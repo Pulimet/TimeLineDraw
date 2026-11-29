@@ -12,8 +12,9 @@ dist
 dist-ssr
 *.local
 
-# Env files
+# Env files and registry credentials
 .env
+.npmrc
 .env.*
 !.env.example
 

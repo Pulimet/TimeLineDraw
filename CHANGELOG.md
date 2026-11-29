@@ -5,7 +5,11 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
-- **Flow Column Resizing**: Navigational flow row columns on the left can now be fully resized by horizontally dragging their edges, and are permanently tracked via `localStorage` alongside JSON outputs.
+- **Flow Column Resizing**: The flow title column can be resized by dragging the edge of its header; the width persists in `localStorage` (not included in JSON export).
+- **Flow Visibility**: Added a toggle to hide/show individual flows.
+- **Flow Rename**: Double-click a flow title to rename it inline.
+- **Flow Deletion Confirmation**: Added a confirmation prompt before deleting a flow and its events.
+- **Keyboard Shortcuts**: Undo with `Cmd/Ctrl+Z`, redo with `Cmd/Ctrl+Shift+Z` or `Cmd/Ctrl+Y`.
 - **Event Duplication**: Added a 'Duplicate' button when hovering over events that seamlessly clones the event and places it sequentially into the earliest non-overlapping slot.
 - **Cross-Flow Drag**: Allowed dragging and dropping events vertically between different flows seamlessly.
 - **Undo/Redo**: Integrated `zundo` for state management and created `UndoRedoControls` component.
@@ -36,4 +40,5 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- **Lockfile Registry**: `package-lock.json` now references only the public npm registry. Added `lockfile:fix`/`lockfile:check` scripts, a pre-commit hook, and a CI check; CI uses `npm ci` with the lockfile again.
 - **CI Builds**: Fixed CI proxy and type mapping errors (bypassing tsc on CI and using npm install instead of npm ci).

@@ -34,13 +34,11 @@ jobs:
         with:
           node-version: 20
 
-      - name: Clean internal registry traces
-        run: |
-          rm -f .npmrc
-          rm -f package-lock.json
+      - name: Verify lockfile uses public npm registry
+        run: npm run lockfile:check
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build
         run: npx vite build
