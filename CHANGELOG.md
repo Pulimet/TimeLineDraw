@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **README screenshot**: Added `docs/screenshot.png`.
 - **Event times**: Events show the duration and, on a separate line below it, the `from → to` range.
 - **Row Height**: Global row height (28 to 160 px, default 80 px) via a toolbar slider or by dragging any row's bottom edge. Persisted, undoable, and included in JSON export.
 - **Text Size**: Scale flow and event text from 20% to 200%. Persisted, undoable, and included in JSON export.

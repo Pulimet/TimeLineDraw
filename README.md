@@ -2,6 +2,8 @@
 
 Interactive timeline editor built with React + TypeScript.
 
+![TimeLineDraw screenshot](docs/screenshot.png)
+
 ## What it does
 
 - Add flows and events from **New flow** / **New event** buttons that open dialogs
