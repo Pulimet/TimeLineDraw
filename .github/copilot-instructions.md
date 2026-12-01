@@ -35,7 +35,7 @@
 
 # Validation
 - `npm run lint` (ESLint) and `npm run build` (`tsc -b && vite build`) must pass before committing. There is no unit test suite.
-- CI (`.github/workflows/deploy.yml`) runs `npm run lockfile:check`, `npm ci`, then `npx vite build` on push to `main`, so type errors are caught only locally.
+- CI (`.github/workflows/pages.yml`) checks both lockfiles, runs `npm ci` and `npx vite build` for the app, builds `website/`, copies it into `dist/docs/`, and deploys on push to `main`, so app type errors are caught only locally.
 
 # npm Registry (do not break)
 - Local installs use the corporate Artifactory (`~/.npmrc`, e.g. `jfrog-pkg-proxy.it.att.com`, `artifact.it.att.com`). The repo must only reference the public registry.
@@ -46,6 +46,12 @@
 # Documentation
 - Update `README.md` when features, scripts, data model, or structure change.
 - Add user-facing changes to `CHANGELOG.md` under `[Unreleased]` (Added / Changed / Fixed).
+
+# Documentation Website (`website/`)
+- Astro static site served at `/TimeLineDraw/docs/` (`base` in `website/astro.config.mjs`), with its own `package.json`, lockfile and `.npmrc`. Root ESLint ignores it; validate with `cd website && npm run build`.
+- Preview with `cd website && npm run dev`. All copy lives in `website/src/data/content.ts`; theme tokens in `website/src/styles/global.css`.
+- Regenerate screenshots with `cd website && npm run screenshots` (`PW_CHANNEL=chrome` to use local Chrome; scene names as args to limit). Use placeholder data only and view every image before committing.
+- After installing in `website/`, run `npm run lockfile:fix` there.
 
 # Workflow Commands
 - When the user says **"Deploy"**: run `npm run lint`, `npm run build`, and `npm run lockfile:check`; commit all pending changes on the current branch; then merge into `main` and push to remote `main` (this triggers the GitHub Pages deploy). Stop and report if any check fails or the merge has conflicts.

@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+import Screenshot from './Screenshot.astro';
+import { audiences } from '../data/content';
+const icons = { everyone: 'users', qa: 'bug', developers: 'code' } as const;
+---
+<section class="section alt" id="audiences" aria-labelledby="aud-title">
+  <div class="container">
+    <div class="section-head center" data-reveal>
+      <span class="eyebrow">Who it is for</span>
+      <h2 class="section-title" id="aud-title">Built for everyone on the team</h2>
+      <p class="section-lead">Pick your role to see what matters most to you.</p>
+    </div>
+    <div class="tabs" data-tabs>
+      <div class="tablist" role="tablist" aria-label="Audience" data-reveal>
+        {audiences.map((a, i) => (
+          <button role="tab" type="button" id={`tab-${a.id}`} aria-controls={`panel-${a.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            <Icon name={icons[a.id as keyof typeof icons]} size={18} /> {a.label}
+          </button>
+        ))}
+        <span class="pill" aria-hidden="true"></span>
+      </div>
+      {audiences.map((a, i) => (
+        <div class="panel" role="tabpanel" id={`panel-${a.id}`} aria-labelledby={`tab-${a.id}`} hidden={i !== 0} tabindex="0">
+          <div class="text">
+            <h3>{a.title}</h3>
+            <p class="intro">{a.intro}</p>
+            <ul class="points">
+              {a.points.map((p) => <li><Icon name="check" size={18} class="tick" /><span>{p}</span></li>)}
+            </ul>
+          </div>
+          <div class="shots">
+            {a.shots.map((s) => <Screenshot shot={s} sizes="(min-width: 1024px) 560px, 100vw" />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .alt { background: linear-gradient(to bottom, transparent, var(--bg-soft) 18%, var(--bg-soft) 82%, transparent); }
+  .tablist { position: relative; display: flex; gap: 0.25rem; width: fit-content; max-width: 100%; margin: 0 auto 2.5rem; padding: 0.3rem; border-radius: 14px; background: var(--bg-elev); border: 1px solid var(--border); overflow-x: auto; }
+  [role='tab'] { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.55rem 1.2rem; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; transition: color 0.25s; }
+  [role='tab'][aria-selected='true'] { color: var(--on-accent); }
+  .pill { position: absolute; z-index: 0; top: 0.3rem; bottom: 0.3rem; left: var(--pl, 0.3rem); width: var(--pw, 0); border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); transition: left 0.35s var(--ease), width 0.35s var(--ease); }
+  .panel { display: grid; grid-template-columns: 1fr 1.15fr; gap: 3rem; align-items: start; animation: fade 0.45s var(--ease); }
+  .panel[hidden] { display: none; }
+  @keyframes fade { from { opacity: 0; transform: translateY(10px); } }
+  h3 { font-size: clamp(1.4rem, 3vw, 1.9rem); }
+  .intro { margin-top: 0.9rem; color: var(--muted); font-size: 1.05rem; }
+  .points { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.8rem; }
+  .points li { display: flex; gap: 0.7rem; }
+  .points :global(.tick) { flex: none; margin-top: 0.2rem; color: var(--accent); }
+  .shots { display: grid; gap: 1.25rem; }
+  @media (max-width: 900px) { .panel { grid-template-columns: 1fr; } }
+</style>

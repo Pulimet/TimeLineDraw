@@ -2,6 +2,9 @@
 
 Interactive timeline editor built with React + TypeScript.
 
+- **App:** https://pulimet.github.io/TimeLineDraw/
+- **Documentation website:** https://pulimet.github.io/TimeLineDraw/docs/
+
 ![TimeLineDraw screenshot](docs/screenshot.png)
 
 ## What it does
@@ -42,6 +45,7 @@ Interactive timeline editor built with React + TypeScript.
 - `src/hooks/` - `useDraggableEvent` (drag/resize/snap), `useTimelineLayout` (adaptive ticks), `useKeyboardShortcuts`, `useTheme`
 - `src/constants/` - color palette, layout limits, shortcuts, sample data
 - `src/utils/` - overlap, drag math, formatting, import validation, class merging
+- `website/` - Astro documentation website (see [Documentation website](#documentation-website))
 
 ## Data model
 
@@ -131,6 +135,24 @@ State is stored under the key `timeline-storage` in browser `localStorage` (flow
 
 Exported JSON contains `flows`, `events`, `maxDuration`, `zoom`, `rowHeight`, and `textScale`. Import requires `flows` and `events`; other values are validated and clamped.
 
+## Documentation website
+
+The docs site lives in `website/` (Astro, static, vanilla TypeScript) and is served at `/TimeLineDraw/docs/`. It has its own `package.json` and lockfile.
+
+```bash
+cd website
+npm install
+npm run dev          # http://localhost:4321/TimeLineDraw/docs/
+npm run build        # static build into website/dist
+npm run preview      # preview the build
+npm run screenshots  # regenerate all app screenshots (light + dark)
+```
+
+- **Copy:** all text, links, stats, audience tabs, tour steps, shortcuts and gallery captions live in `website/src/data/content.ts`.
+- **Theme tokens:** `website/src/styles/global.css` (`:root` and `:root[data-theme='dark']`), mirroring the app palette.
+- **Screenshots:** `website/scripts/screenshots.mjs` starts the app with Vite, seeds placeholder data into `localStorage`, and captures every scene in light and dark mode with Playwright. It writes 1x and 2x WebP files to `website/public/screenshots/`. Pass scene names to regenerate only some (`npm run screenshots -- timeline search`). If the Playwright Chromium download is blocked, use local Chrome: `PW_CHANNEL=chrome npm run screenshots`. Only use placeholder data; view every image before committing. Screenshots are not part of the normal build.
+- **Lockfile:** after installing in `website/`, run `npm run lockfile:fix` there (the pre-commit hook also normalizes `website/package-lock.json`).
+
 ## Deployment
 
-Pushes to `main` deploy to GitHub Pages via `.github/workflows/deploy.yml` (`npm run lockfile:check`, `npm ci`, `npx vite build`; no type-check in CI). Run `npm run build` locally to type-check.
+Pushes to `main` that touch the app or `website/` deploy to GitHub Pages via `.github/workflows/pages.yml`. It checks both lockfiles, builds the app (`npm ci`, `npx vite build`; no type-check in CI) and the docs site (`website/`: `npm ci`, `npm run build`), copies the docs into `dist/docs/`, and deploys `dist`. It can also be run manually (workflow_dispatch). Run `npm run build` locally to type-check.

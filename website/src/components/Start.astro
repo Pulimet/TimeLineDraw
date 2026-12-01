@@ -1,0 +1,80 @@
+---
+import Icon from './Icon.astro';
+import { cta, links, site, steps } from '../data/content';
+---
+<section class="section" id="start" aria-labelledby="start-title">
+  <div class="container">
+    <div class="section-head center" data-reveal>
+      <span class="eyebrow">Get started</span>
+      <h2 class="section-title" id="start-title">Up and running in under a minute</h2>
+    </div>
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li class="card glow step" data-reveal style={`--delay:${i * 90}ms`}>
+          <span class="num" aria-hidden="true">{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+          {s.action && <a class="btn btn-secondary" href={s.action.href}>{s.action.label} <Icon name="arrow" size={16} /></a>}
+          {s.code && (
+            <div class="snippet">
+              <pre tabindex="0"><code>{s.code}</code></pre>
+              <button type="button" class="copy icon-btn" data-copy={s.code} aria-label="Copy install commands">
+                <Icon name="copy" size={16} class="i-copy" /><Icon name="check" size={16} class="i-done" />
+              </button>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+    <div class="final" data-reveal>
+      <h2>{cta.title}</h2>
+      <p>{cta.body}</p>
+      <div class="ctas">
+        <a class="btn btn-light" href={cta.primary.href}>{cta.primary.label} <Icon name="arrow" size={18} /></a>
+        <a class="btn btn-ghost" href={cta.secondary.href}><Icon name="github" size={18} /> {cta.secondary.label}</a>
+      </div>
+    </div>
+  </div>
+</section>
+<footer class="footer">
+  <div class="container foot">
+    <p>© 2026 {site.name}. Released under the <a href={links.license}>{site.license} license</a>.</p>
+    <nav aria-label="Project links">
+      <ul>
+        <li><a href={site.repo}>Repository</a></li>
+        <li><a href={links.releases}>Releases</a></li>
+        <li><a href={links.changelog}>Changelog</a></li>
+        <li><a href={links.issues}>Issues</a></li>
+        <li><a href={site.appUrl}>Open the app</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+<style>
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; counter-reset: s; }
+  .step { padding: 1.75rem; display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
+  .num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-weight: 800; color: var(--on-accent); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  h3 { font-size: 1.2rem; }
+  .step p { color: var(--muted); }
+  .snippet { position: relative; width: 100%; border-radius: 12px; background: var(--code-bg); }
+  .snippet pre { margin: 0; padding: 0.9rem 3rem 0.9rem 1rem; color: var(--code-text); font-size: 0.82rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .copy { position: absolute; top: 0.4rem; right: 0.4rem; width: 34px; height: 34px; background: var(--code-bg); color: #e2e8f0; border-color: rgb(148 163 184 / 0.25); }
+  .copy :global(.i-done) { position: absolute; opacity: 0; color: #4ade80; }
+  .copy:global(.copied) :global(.i-done) { opacity: 1; }
+  .copy:global(.copied) :global(.i-copy) { opacity: 0; }
+  .final { margin-top: clamp(4rem, 8vw, 6rem); padding: clamp(2.5rem, 6vw, 4.5rem) 1.5rem; text-align: center; border-radius: 24px; color: #fff; background: radial-gradient(circle at 20% 0%, #8b5cf6, transparent 50%), radial-gradient(circle at 90% 100%, #db2777, transparent 45%), #4338ca; box-shadow: 0 40px 80px -40px #4338ca; }
+  .final h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; }
+  .final p { margin-top: 0.75rem; opacity: 0.9; font-size: 1.1rem; }
+  .ctas { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.75rem; }
+  .btn-light { background: #fff; color: #312e81; }
+  .btn-light:hover { color: #312e81; transform: translateY(-2px); }
+  .btn-ghost { color: #fff; border-color: rgb(255 255 255 / 0.45); }
+  .btn-ghost:hover { color: #fff; background: rgb(255 255 255 / 0.12); transform: translateY(-2px); }
+  .final :focus-visible { outline-color: #fff; }
+  .footer { border-top: 1px solid var(--border); padding-block: 2rem; color: var(--muted); font-size: 0.92rem; }
+  .foot { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+  .foot ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; list-style: none; padding: 0; margin: 0; }
+  .foot a { color: var(--muted); }
+  .foot a:hover { color: var(--text); }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr; } }
+</style>

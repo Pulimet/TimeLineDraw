@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+import { commands, dataModel, shortcuts } from '../data/content';
+---
+<section class="section alt" id="shortcuts" aria-labelledby="sc-title">
+  <div class="container grid">
+    <div data-reveal>
+      <span class="eyebrow">Power users</span>
+      <h2 class="section-title" id="sc-title">Keyboard shortcuts</h2>
+      <p class="section-lead">Select an event and drive it from the keyboard. <kbd class="k">Mod</kbd> is <kbd class="k">⌘</kbd> on macOS and <kbd class="k">Ctrl</kbd> elsewhere.</p>
+      <table class="card keys">
+        <caption class="sr-only">Keyboard shortcuts</caption>
+        <thead><tr><th scope="col">Action</th><th scope="col">Keys</th></tr></thead>
+        <tbody>
+          {shortcuts.map((s) => (
+            <tr><td>{s.label}</td><td class="combo">{s.keys.map((k, i) => <>{i > 0 && <span class="plus">+</span>}<kbd class="k">{k}</kbd></>)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="dev" data-reveal style="--delay:120ms">
+      <span class="eyebrow">For contributors</span>
+      <h2 class="section-title">Scripts and data</h2>
+      <p class="section-lead">Everything runs with npm. Timelines are plain JSON you can version, diff and generate.</p>
+      <ul class="cmds">
+        {commands.map((c) => (
+          <li class="card cmd">
+            <code>$ {c.cmd}</code>
+            <span class="lbl">{c.label}</span>
+            <button type="button" class="copy icon-btn" data-copy={c.cmd} aria-label={`Copy "${c.cmd}"`}>
+              <Icon name="copy" size={16} class="i-copy" /><Icon name="check" size={16} class="i-done" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div class="code card">
+        <div class="code-head"><span>timeline.json</span>
+          <button type="button" class="copy icon-btn" data-copy={dataModel} aria-label="Copy JSON example">
+            <Icon name="copy" size={16} class="i-copy" /><Icon name="check" size={16} class="i-done" />
+          </button>
+        </div>
+        <pre tabindex="0"><code>{dataModel}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .alt { background: linear-gradient(to bottom, transparent, var(--bg-soft) 15%, var(--bg-soft) 85%, transparent); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; }
+  .keys { width: 100%; margin-top: 1.75rem; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+  th, td { text-align: left; padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); }
+  th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr { transition: background-color 0.2s; }
+  tbody tr:hover { background: var(--bg-soft); }
+  .combo { white-space: nowrap; }
+  .k { display: inline-block; min-width: 1.9em; padding: 0.15rem 0.45rem; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: var(--bg-elev); font-size: 0.82rem; text-align: center; color: var(--text); }
+  .plus { margin-inline: 0.25rem; color: var(--muted); }
+  .cmds { list-style: none; padding: 0; margin: 1.75rem 0 1.25rem; display: grid; gap: 0.6rem; }
+  .cmd { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; padding: 0.5rem 0.5rem 0.5rem 1rem; }
+  .cmd code { font-weight: 600; white-space: nowrap; }
+  .lbl { color: var(--muted); font-size: 0.9rem; }
+  .copy { width: 36px; height: 36px; position: relative; }
+  .copy :global(.i-done) { position: absolute; opacity: 0; color: #16a34a; transition: opacity 0.2s; }
+  .copy :global(.i-copy) { transition: opacity 0.2s; }
+  .copy:global(.copied) :global(.i-done) { opacity: 1; }
+  .copy:global(.copied) :global(.i-copy) { opacity: 0; }
+  .code { overflow: hidden; background: var(--code-bg); border-color: var(--code-bg); }
+  .code-head { display: flex; align-items: center; justify-content: space-between; padding: 0.4rem 0.5rem 0.4rem 1rem; color: #94a3b8; font: 0.85rem var(--font-mono); border-bottom: 1px solid rgb(148 163 184 / 0.18); }
+  .code .copy { background: transparent; border-color: rgb(148 163 184 / 0.25); color: #e2e8f0; }
+  pre { margin: 0; padding: 1rem 1.25rem; color: var(--code-text); font-size: 0.85rem; line-height: 1.55; overflow-x: auto; max-height: 360px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .cmd { grid-template-columns: 1fr auto; } .lbl { grid-column: 1; grid-row: 2; } .copy { grid-row: 1 / span 2; grid-column: 2; } td, th { padding: 0.6rem 0.6rem; } .combo { white-space: normal; } }
+</style>

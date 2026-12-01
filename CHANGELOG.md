@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Documentation website**: Astro site at `/TimeLineDraw/docs/` with audience tabs, a guided feature tour, shortcuts, a screenshot gallery with lightbox, and light/dark themes. Screenshots are regenerated with `npm run screenshots` in `website/`.
 - **Visual settings**: Buttons to auto fit row height and max time (whole seconds), plus toggles to show/hide event duration and from/to range. Persisted, undoable, and exported.
 - **README screenshot**: Added `docs/screenshot.png`.
 - **Event times**: Events show the duration and, on a separate line below it, the `from → to` range.
@@ -43,6 +44,7 @@ All notable changes to this project will be documented in this file.
 - **License**: Added MIT License for project.
 
 ### Changed
+- **Deployment**: `.github/workflows/pages.yml` replaces `deploy.yml` and builds the app and docs website together into one Pages deploy, using the latest GitHub Actions versions.
 
 - **Event times**: The `from → to` line uses a smaller font and is hidden first when the row is too short, then the duration.
 - **Zoom and Max time**: Zoom now ranges from 0.1x to 5x; Max time is a 5 to 30 s slider.

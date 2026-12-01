@@ -1,0 +1,21 @@
+{
+  "name": "timelinedraw-website",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "screenshots": "node scripts/screenshots.mjs",
+    "lockfile:fix": "node ../scripts/lockfile-registry.js package-lock.json",
+    "lockfile:check": "node ../scripts/lockfile-registry.js --check package-lock.json"
+  },
+  "dependencies": {
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1",
+    "sharp": "^0.35.6"
+  }
+}

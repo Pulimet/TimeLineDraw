@@ -1,9 +1,10 @@
 // Ensures package-lock.json only references the public npm registry.
-// Usage: node scripts/lockfile-registry.js [--check]
+// Usage: node scripts/lockfile-registry.js [--check] [path/to/package-lock.json]
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const PUBLIC = 'https://registry.npmjs.org/';
-const LOCKFILE = new URL('../package-lock.json', import.meta.url);
+const target = process.argv.slice(2).find((a) => !a.startsWith('--'));
+const LOCKFILE = target ? new URL(target, `file://${process.cwd()}/`) : new URL('../package-lock.json', import.meta.url);
 const check = process.argv.includes('--check');
 
 // Artifactory/Nexus style npm proxies, e.g. https://host/artifactory/api/npm/<repo>/ or https://host/npm/

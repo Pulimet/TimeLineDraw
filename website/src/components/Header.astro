@@ -1,0 +1,64 @@
+---
+import Icon from './Icon.astro';
+import { nav, site } from '../data/content';
+---
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href="#top" aria-label={`${site.name} home`}>
+      <span class="logo"><Icon name="logo" size={18} /></span>
+      <span>{site.name}</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Primary">
+      <ul>
+        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="actions">
+      <a class="icon-btn" href={site.repo} aria-label="GitHub repository"><Icon name="github" size={18} /></a>
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+        <Icon name="sun" size={18} class="i-sun" />
+        <Icon name="moon" size={18} class="i-moon" />
+      </button>
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+        <Icon name="menu" size={18} />
+      </button>
+      <a class="btn btn-primary open-app" href={site.appUrl}>Open app</a>
+    </div>
+  </div>
+</header>
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: saturate(1.6) blur(14px);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, background-color 0.3s;
+  }
+  :global(.scrolled) .site-header { border-bottom-color: var(--border); }
+  .bar { display: flex; align-items: center; gap: 1rem; height: 68px; }
+  .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 750; color: var(--text); text-decoration: none; letter-spacing: -0.01em; }
+  .logo { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: #fff; background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 6px 16px -6px rgb(99 102 241 / 0.6); }
+  .nav { margin-inline: auto; }
+  .nav ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+  .nav a { display: block; padding: 0.5rem 0.75rem; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 550; font-size: 0.95rem; transition: color 0.2s, background-color 0.2s; }
+  .nav a:hover, .nav a[aria-current='true'] { color: var(--text); background: var(--bg-soft); }
+  .actions { display: flex; align-items: center; gap: 0.5rem; }
+  .open-app { min-height: 42px; padding-block: 0.5rem; }
+  .theme-toggle :global(svg) { transition: transform 0.4s var(--ease), opacity 0.3s; }
+  .theme-toggle :global(.i-moon) { position: absolute; }
+  .theme-toggle { position: relative; }
+  :global(:root[data-theme='dark']) .theme-toggle :global(.i-sun) { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+  :global(:root:not([data-theme='dark'])) .theme-toggle :global(.i-moon) { opacity: 0; transform: rotate(90deg) scale(0.5); }
+  .menu-btn { display: none; }
+  @media (max-width: 960px) {
+    .menu-btn { display: inline-flex; }
+    .open-app { display: none; }
+    .nav { position: absolute; inset: 68px 0 auto; margin: 0; padding: 0.75rem 1.25rem 1.25rem; background: var(--bg); border-bottom: 1px solid var(--border); display: none; }
+    .nav.open { display: block; }
+    .nav ul { flex-direction: column; }
+    .nav a { padding: 0.8rem 0.75rem; font-size: 1.05rem; }
+    .actions { margin-left: auto; }
+  }
+</style>

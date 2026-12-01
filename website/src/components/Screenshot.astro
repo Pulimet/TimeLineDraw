@@ -1,0 +1,27 @@
+---
+import type { Shot } from '../data/content';
+import { shotSize, shotSrc } from '../data/assets';
+
+interface Props {
+  shot: Shot;
+  sizes?: string;
+  frame?: boolean;
+  class?: string;
+  eager?: boolean;
+}
+const { shot, sizes = '(min-width: 1024px) 60vw, 100vw', frame = true, class: className, eager = false } = Astro.props;
+const { width, height } = shotSize(shot);
+const light = shotSrc(shot, 'light');
+const dark = shotSrc(shot, 'dark');
+// Lazy images hidden with display:none are never fetched, so only the active theme loads.
+const loading = 'lazy';
+---
+<figure class:list={['shot', frame && 'frame', className]} data-shot={shot.name}>
+  {frame && <div class="frame-bar" aria-hidden="true"><span></span><span></span><span></span></div>}
+  <img class="shot-light" src={light.src} srcset={light.srcset} sizes={sizes} width={width} height={height} alt={shot.alt} loading={loading} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+  <img class="shot-dark" src={dark.src} srcset={dark.srcset} sizes={sizes} width={width} height={height} alt={shot.alt} loading={loading} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+</figure>
+<style>
+  .shot { margin: 0; }
+  .shot img { width: 100%; }
+</style>

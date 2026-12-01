@@ -1,7 +1,9 @@
 #!/bin/sh
-# Keep package-lock.json pointing at the public npm registry.
-[ -f package-lock.json ] || exit 0
-if ! node scripts/lockfile-registry.js --check >/dev/null 2>&1; then
-  node scripts/lockfile-registry.js || exit 1
-  git add package-lock.json
-fi
+# Keep package-lock.json files pointing at the public npm registry.
+for lock in package-lock.json website/package-lock.json; do
+  [ -f "$lock" ] || continue
+  if ! node scripts/lockfile-registry.js --check "$lock" >/dev/null 2>&1; then
+    node scripts/lockfile-registry.js "$lock" || exit 1
+    git add "$lock"
+  fi
+done

@@ -1,0 +1,60 @@
+---
+import Screenshot from './Screenshot.astro';
+import { tour } from '../data/content';
+---
+<section class="section" id="tour" aria-labelledby="tour-title">
+  <div class="container">
+    <div class="section-head center" data-reveal>
+      <span class="eyebrow">Guided tour</span>
+      <h2 class="section-title" id="tour-title">From empty canvas to shareable timeline</h2>
+      <p class="section-lead">Scroll through every feature, grouped by what you are trying to do.</p>
+    </div>
+    <div class="tour" data-tour>
+      <ol class="steps">
+        {tour.map((t, i) => (
+          <li class="step" data-step={i} aria-current={i === 0 ? 'step' : undefined}>
+            <span class="group">{String(i + 1).padStart(2, '0')} · {t.group}</span>
+            <h3>{t.title}</h3>
+            <p>{t.body}</p>
+            <div class="inline-shot"><Screenshot shot={t.shot} sizes="100vw" /></div>
+          </li>
+        ))}
+      </ol>
+      <div class="sticky" aria-hidden="true">
+        <div class="stage frame">
+          <div class="frame-bar"><span></span><span></span><span></span></div>
+          <div class="layers">
+            {tour.map((t, i) => (
+              <div class:list={['layer', i === 0 && 'active']} data-layer={i}>
+                <Screenshot shot={t.shot} frame={false} sizes="(min-width: 1024px) 700px, 60vw" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="progress"><span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .tour { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 3rem; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .step { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; padding-inline-start: 1.5rem; border-inline-start: 2px solid var(--border); opacity: 0.45; transition: opacity 0.4s, border-color 0.4s; }
+  .step[aria-current='step'] { opacity: 1; border-color: var(--accent); }
+  .group { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+  h3 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); margin: 0.5rem 0 0.75rem; }
+  .step p { color: var(--muted); font-size: 1.05rem; }
+  .sticky { position: sticky; top: calc(50vh - 220px); align-self: start; }
+  .layers { position: relative; aspect-ratio: 1440 / 900; }
+  .layer { position: absolute; inset: 0; opacity: 0; transform: scale(0.985); transition: opacity 0.5s var(--ease), transform 0.6s var(--ease); }
+  .layer.active { opacity: 1; transform: none; }
+  .progress { margin-top: 1rem; height: 4px; border-radius: 4px; background: var(--border); overflow: hidden; }
+  .progress span { display: block; height: 100%; width: var(--p, 10%); background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.4s var(--ease); }
+  .inline-shot { display: none; }
+  @media (max-width: 900px) {
+    .tour { grid-template-columns: 1fr; }
+    .sticky { display: none; }
+    .step { min-height: 0; opacity: 1; padding-block: 1.5rem; border-color: var(--accent); }
+    .inline-shot { display: block; margin-top: 1.25rem; }
+  }
+</style>
