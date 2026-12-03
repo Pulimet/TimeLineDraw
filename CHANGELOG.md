@@ -46,6 +46,7 @@ All notable changes to this project will be documented in this file.
 - **License**: Added MIT License for project.
 
 ### Changed
+- **Flow actions**: Duplicate, hide, archive and delete icons stack in a column that wraps to two columns when the row is short. They overlay the title column on hover and take no space otherwise, so the flow title is never truncated by them.
 - **Deployment**: `.github/workflows/pages.yml` replaces `deploy.yml` and builds the app and docs website together into one Pages deploy, using the latest GitHub Actions versions.
 
 - **Event times**: The `from → to` line uses a smaller font and is hidden first when the row is too short, then the duration.
