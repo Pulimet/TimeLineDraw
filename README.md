@@ -14,7 +14,7 @@ Interactive timeline editor built with React + TypeScript.
 - Add, move (including across flows), resize, edit, duplicate, and delete **events**; add notes shown in tooltips
 - Prevent overlapping events inside the same flow
 - Configure, in a collapsible **Visual settings** panel (hidden by default), max time (5 to 30 s slider), zoom (0.1x to 5x), **row height** (28 to 160 px, default 80), **text size** (20% to 200%), and snap-to-grid
-- Resize rows by dragging any row's bottom edge, and the flow title column by dragging its header edge
+- Resize rows by dragging any row's bottom edge, resize the flow title column by dragging its header edge, and zoom by dragging a time-axis line
 - Search events by title or notes
 - Light, dark, and system themes, with animations that respect reduced-motion settings
 - Export/import timeline JSON; export the timeline as PNG or SVG
@@ -114,7 +114,7 @@ Local installs may use a corporate registry configured in `~/.npmrc`. The commit
 2. Add an event with the form, or double-click empty row space to add one at that time.
 3. Drag the event body to move it horizontally or vertically across flows. Drag its left/right handles to resize. Hold `Alt` to bypass snapping.
 4. Hover or select an event to reveal Edit, Duplicate, and Delete. On narrow events the buttons appear above the event.
-5. Use the view toolbar to change zoom, row height, text size, and snap. Drag a row's bottom edge to resize all rows.
+5. Use the view toolbar to change zoom, row height, text size, and snap. Drag a time-axis line to zoom, or a row's bottom edge to resize all rows. Focus a time-axis line and use the arrow keys to adjust zoom.
 6. Use the **File** menu to import (merges by flow name; same name overrides) or export JSON, and the header archive toggle to manage archived flows. Export a PNG/SVG image.
 
 ### Keyboard shortcuts
@@ -127,6 +127,7 @@ Local installs may use a corporate registry configured in `~/.npmrc`. The commit
 | Duplicate selected event | `Cmd/Ctrl+D` |
 | Delete selected event | `Delete` / `Backspace` |
 | Nudge selected event | Left/Right arrows (`Shift` for larger steps) |
+| Zoom at a focused time-axis line | Left/Right arrows |
 | Deselect / close | `Esc` |
 
 ## Persistence

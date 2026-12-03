@@ -17,7 +17,7 @@
 - `src/store/timelineStore.ts`: persisted, undoable data and view settings (`rowHeight`, `textScale`, `snapStep`, `theme`); all mutations go through its actions. Wrap continuous gestures (drag, sliders) in `beginHistoryBatch()` so they produce one undo step.
 - `src/store/uiStore.ts`: transient UI state (selection, editing event, search, toasts, confirm). Use `toast()` and `await confirmDialog()` instead of `alert`/`window.confirm`.
 - `src/types/timeline.ts`: `Flow`, `TimelineEvent`, `ThemePreference`.
-- `src/components/`: UI. `ControlsSection/` for forms (shown in dialogs from the `Controls` toolbar) and header/toolbar controls, `Timeline/` for axis and grid, `ui/` for primitives (`Modal`, `Popover`, `Toaster`, `ConfirmDialog`).
+- `src/components/`: UI. `ControlsSection/` for forms (shown in dialogs from the `Controls` toolbar) and header/toolbar controls, `Timeline/` for axis and grid, `ui/` for primitives (`Modal`, `Popover`, `Toaster`, `ConfirmDialog`). Time-axis lines support drag and keyboard zoom through the persisted `zoom` action.
 - `src/hooks/`: `useDraggableEvent` (drag/resize/snap), `useTimelineLayout` (max end time, adaptive ticks), `useKeyboardShortcuts`, `useTheme`.
 - `src/utils/`: pure helpers (`overlap`, `dragMath`, `format`, `importData`, `cn`). `src/constants/`: `colors`, `layout` (size limits, `clamp`), `shortcuts`, `sample`.
 

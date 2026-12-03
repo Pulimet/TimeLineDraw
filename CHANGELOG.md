@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Timeline axis zoom**: Drag a time-axis line or use its arrow-key controls to change zoom.
 - **Archive flows**: Archive a flow from its row, show/hide the archived list with the header toggle, and unarchive or delete from it. Archived flows are persisted, undoable, and exported.
 - **Merge import**: Importing JSON now merges with existing flows; a flow with the same name is overridden.
 - **Documentation website**: Astro site at `/TimeLineDraw/docs/` with audience tabs, a guided feature tour, shortcuts, a screenshot gallery with lightbox, and light/dark themes. Screenshots are regenerated with `npm run screenshots` in `website/`.

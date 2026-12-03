@@ -62,7 +62,7 @@ export const hero = {
 export const stats = [
   { value: '0', label: 'servers or accounts. Everything stays in your browser' },
   { value: '3', label: 'export formats: JSON, PNG and SVG' },
-  { value: '11', label: 'keyboard shortcuts for mouse-free editing' },
+  { value: '12', label: 'keyboard shortcuts for mouse-free editing' },
   { value: '1 ms', label: 'timing precision, with optional snap to grid' },
 ];
 
@@ -75,7 +75,7 @@ export const highlights = [
   {
     icon: 'move',
     title: 'Direct manipulation',
-    body: 'Drag events across time and between flows, resize from either edge, and snap to 10 ms to 1 s steps (hold Alt to bypass).',
+    body: 'Drag events across time and between flows, resize from either edge, and drag a time-axis line to zoom. Snap to 10 ms to 1 s steps (hold Alt to bypass).',
   },
   {
     icon: 'shield',
@@ -109,6 +109,7 @@ export const audiences = [
     points: [
       'Click New flow, then New event, or double-click any empty row space to drop an event right there.',
       'Drag to move, drag the edges to resize, double-click to edit title, times, color and notes.',
+      'Drag a time-axis line to zoom, or focus it and use the left and right arrow keys.',
       'Notes appear in a tooltip, so the picture stays clean while the details stay close.',
       'Your work saves automatically in this browser. Export JSON to back it up or move it.',
       'Export a PNG or SVG and paste it straight into a doc, ticket or slide.',
@@ -143,6 +144,7 @@ export const audiences = [
       'Positions are percentages of maxDuration; times are stored as startMs and endMs.',
       'addEvent and updateEvent enforce non-overlap via hasOverlap and return false on rejection.',
       'Drag, resize and snap live in useDraggableEvent; flow reordering uses @dnd-kit.',
+      'TimelineAxis changes the persisted, undoable zoom from time-axis drag and keyboard controls.',
       'npm run lint and npm run build (tsc -b && vite build) must pass before committing.',
     ],
     shots: [shots.settings, shots.styled],
@@ -195,7 +197,7 @@ export const tour = [
   {
     group: 'Customize',
     title: 'Make it yours',
-    body: 'Zoom in for detail, shrink rows for density, scale text for presentations. Every view setting is undoable and persisted.',
+    body: 'Drag a time-axis line to zoom, or focus it and use the arrow keys. Shrink rows for density and scale text for presentations. View settings are undoable and persisted.',
     shot: shots.styled,
   },
   {
@@ -227,6 +229,7 @@ export const shortcuts = [
   { keys: ['Mod', 'D'], label: 'Duplicate selected event' },
   { keys: ['Delete'], label: 'Delete selected event' },
   { keys: ['←', '→'], label: 'Nudge selected event (Shift for 10x)' },
+  { keys: ['←', '→'], label: 'Change zoom when a time-axis line is focused' },
   { keys: ['/'], label: 'Focus search' },
   { keys: ['Esc'], label: 'Deselect or close dialog' },
   { keys: ['Alt', 'Drag'], label: 'Drag without snapping' },
