@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 - **Archive flows**: Archive a flow from its row, show/hide the archived list with the header toggle, and unarchive or delete from it. Archived flows are persisted, undoable, and exported.
 - **Merge import**: Importing JSON now merges with existing flows; a flow with the same name is overridden.
 - **Documentation website**: Astro site at `/TimeLineDraw/docs/` with audience tabs, a guided feature tour, shortcuts, a screenshot gallery with lightbox, and light/dark themes. Screenshots are regenerated with `npm run screenshots` in `website/`.
+- **Documentation link**: Added a header link to open the documentation website.
 - **Visual settings**: Buttons to auto fit row height and max time (whole seconds), plus toggles to show/hide event duration and from/to range. Persisted, undoable, and exported.
 - **README screenshot**: Added `docs/screenshot.png`.
 - **Event times**: Events show the duration and, on a separate line below it, the `from → to` range.
