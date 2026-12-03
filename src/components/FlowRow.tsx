@@ -199,7 +199,11 @@ export const FlowRow: React.FC<FlowRowProps> = ({ flow, events, maxEndTime, visi
           </div>
           <div
             data-export-ignore
-            className="flex shrink-0 items-center opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100"
+            className={cn(
+              'pointer-events-none absolute inset-y-0 right-1 flex flex-col flex-wrap-reverse content-start items-center justify-center rounded-md bg-white/95 opacity-0 transition-opacity dark:bg-slate-900/95',
+              'group-hover/row:pointer-events-auto group-hover/row:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100',
+              hidden && 'bg-slate-50/95 dark:bg-slate-900/95'
+            )}
           >
             <button onClick={handleDuplicate} className="icon-btn size-7 hover:text-emerald-600" title="Duplicate flow">
               <CopyPlus size={14} />
