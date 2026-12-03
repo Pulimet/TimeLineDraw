@@ -10,6 +10,8 @@ import { ShortcutsHelp } from './components/ControlsSection/ShortcutsHelp';
 import { EventEditDialog } from './components/EventEditDialog';
 import { ConfirmDialog } from './components/ui/ConfirmDialog';
 import { Toaster } from './components/ui/Toaster';
+import { ArchiveToggle } from './components/ControlsSection/ArchiveToggle';
+import { ArchivedFlows } from './components/ArchivedFlows';
 import { AppTitle } from './components/AppTitle';
 import { useTheme } from './hooks/useTheme';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
@@ -37,6 +39,7 @@ function App() {
             </div>
             <UndoRedoControls />
             <Divider />
+            <ArchiveToggle />
             <DataExportImport />
             <ShortcutsHelp />
             <ClearAllButton />
@@ -48,6 +51,7 @@ function App() {
         <main className="space-y-4 px-4 py-6 md:px-8">
           <motion.div {...section(0)}><Controls /></motion.div>
           <motion.div {...section(0.05)}><TimelineContainer /></motion.div>
+          <ArchivedFlows />
           <p className="text-center text-xs text-slate-400 dark:text-slate-500">
             Double-click empty row space to add an event · drag a row's bottom edge to resize all rows
           </p>

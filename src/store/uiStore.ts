@@ -28,6 +28,7 @@ interface UiState {
   searchQuery: string;
   addDialog: AddDialog;
   settingsOpen: boolean;
+  archiveOpen: boolean;
   /** Flow most recently edited or touched; preselected in the New event dialog. */
   lastFlowId: string | null;
   pushToast: (message: string, kind?: ToastKind) => void;
@@ -39,6 +40,7 @@ interface UiState {
   setSearchQuery: (q: string) => void;
   setAddDialog: (d: AddDialog) => void;
   toggleSettings: () => void;
+  toggleArchive: () => void;
 }
 
 export const useUiStore = create<UiState>()((set, get) => ({
@@ -49,6 +51,7 @@ export const useUiStore = create<UiState>()((set, get) => ({
   searchQuery: '',
   addDialog: null,
   settingsOpen: false,
+  archiveOpen: false,
   lastFlowId: null,
 
   pushToast: (message, kind = 'info') => {
@@ -78,6 +81,7 @@ export const useUiStore = create<UiState>()((set, get) => ({
   setSearchQuery: (searchQuery) => set({ searchQuery }),
   setAddDialog: (addDialog) => set({ addDialog }),
   toggleSettings: () => set((s) => ({ settingsOpen: !s.settingsOpen })),
+  toggleArchive: () => set((s) => ({ archiveOpen: !s.archiveOpen })),
 }));
 
 export const toast = (message: string, kind?: ToastKind) =>

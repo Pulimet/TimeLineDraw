@@ -16,10 +16,16 @@ export function parseImport(raw: unknown): Partial<TimelineData> | null {
   const data = raw as Record<string, unknown>;
   if (!data || !Array.isArray(data.flows) || !Array.isArray(data.events)) return null;
   if (!data.flows.every(isFlow) || !data.events.every(isEvent)) return null;
+  const archivedFlows = Array.isArray(data.archivedFlows) ? data.archivedFlows : [];
+  const archivedEvents = Array.isArray(data.archivedEvents) ? data.archivedEvents : [];
+  if (!archivedFlows.every(isFlow) || !archivedEvents.every(isEvent)) return null;
+  const withColor = (e: TimelineEvent) => ({ ...e, color: e.color || '#bfdbfe' });
   const num = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
   return {
     flows: data.flows,
-    events: data.events.map((e) => ({ ...e, color: e.color || '#bfdbfe' })),
+    events: data.events.map(withColor),
+    archivedFlows,
+    archivedEvents: archivedEvents.map(withColor),
     maxDuration: clamp(num(data.maxDuration, 10000), 5000, 30000),
     zoom: clamp(num(data.zoom, 1), 0.1, 5),
     rowHeight: clamp(num(data.rowHeight, ROW_HEIGHT.default), ROW_HEIGHT.min, ROW_HEIGHT.max),

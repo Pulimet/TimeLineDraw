@@ -115,7 +115,7 @@ Local installs may use a corporate registry configured in `~/.npmrc`. The commit
 3. Drag the event body to move it horizontally or vertically across flows. Drag its left/right handles to resize. Hold `Alt` to bypass snapping.
 4. Hover or select an event to reveal Edit, Duplicate, and Delete. On narrow events the buttons appear above the event.
 5. Use the view toolbar to change zoom, row height, text size, and snap. Drag a row's bottom edge to resize all rows.
-6. Use the **File** menu to import/export JSON or export a PNG/SVG image.
+6. Use the **File** menu to import (merges by flow name; same name overrides) or export JSON, and the header archive toggle to manage archived flows. Export a PNG/SVG image.
 
 ### Keyboard shortcuts
 
@@ -133,7 +133,7 @@ Local installs may use a corporate registry configured in `~/.npmrc`. The commit
 
 State is stored under the key `timeline-storage` in browser `localStorage` (flows, events, max duration, zoom, flow column width, row height, text size, snap step, and theme).
 
-Exported JSON contains `flows`, `events`, `maxDuration`, `zoom`, `rowHeight`, and `textScale`. Import requires `flows` and `events`; other values are validated and clamped.
+Exported JSON contains `flows`, `events`, `archivedFlows`, `archivedEvents`, `maxDuration`, `zoom`, `rowHeight`, and `textScale`. Import requires `flows` and `events` (archived lists optional) and merges them into the current data; imported view settings are ignored.
 
 ## Documentation website
 

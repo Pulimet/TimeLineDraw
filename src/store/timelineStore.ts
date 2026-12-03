@@ -5,12 +5,15 @@ import { temporal } from 'zundo';
 import { v4 as uuidv4 } from 'uuid';
 import type { Flow, ThemePreference, TimelineEvent } from '../types/timeline';
 import { hasOverlap } from '../utils/overlap';
+import { mergeFlowSets } from '../utils/mergeImport';
 import { findFreeSlot } from '../utils/dragMath';
 import { clamp, FLOW_COLUMN_WIDTH, ROW_HEIGHT, TEXT_SCALE } from '../constants/layout';
 
 export interface TimelineData {
   flows: Flow[];
   events: TimelineEvent[];
+  archivedFlows: Flow[];
+  archivedEvents: TimelineEvent[];
   maxDuration: number;
   zoom: number;
   rowHeight: number;
@@ -48,13 +51,19 @@ interface TimelineState extends TimelineData {
   removeEvent: (id: string) => void;
   setMaxDuration: (duration: number) => void;
   setZoom: (zoom: number) => void;
-  importData: (data: Partial<TimelineData>) => void;
+  /** Merges imported flows by title (same title overrides); returns counts. */
+  importData: (data: Partial<TimelineData>) => { added: number; replaced: number };
+  archiveFlow: (id: string) => void;
+  unarchiveFlow: (id: string) => void;
+  deleteArchivedFlow: (id: string) => void;
   clearAll: () => void;
 }
 
 const undoable = (state: TimelineState) => ({
   flows: state.flows,
   events: state.events,
+  archivedFlows: state.archivedFlows,
+  archivedEvents: state.archivedEvents,
   maxDuration: state.maxDuration,
   zoom: state.zoom,
   flowColumnWidth: state.flowColumnWidth,
@@ -70,6 +79,8 @@ export const useTimelineStore = create<TimelineState>()(
       (set, get) => ({
         flows: [],
         events: [],
+        archivedFlows: [],
+        archivedEvents: [],
         maxDuration: 10000,
         zoom: 1,
         flowColumnWidth: FLOW_COLUMN_WIDTH.default,
@@ -96,8 +107,58 @@ export const useTimelineStore = create<TimelineState>()(
         resetView: () => set({ zoom: 1, rowHeight: ROW_HEIGHT.default, textScale: TEXT_SCALE.default }),
         setMaxDuration: (maxDuration) => set({ maxDuration }),
         setZoom: (zoom) => set({ zoom }),
-        importData: (data) => set((state) => ({ ...state, ...data })),
-        clearAll: () => set({ flows: [], events: [] }),
+        importData: (data) => {
+          const state = get();
+          const active = mergeFlowSets(
+            { flows: state.flows, events: state.events },
+            { flows: data.flows ?? [], events: data.events ?? [] }
+          );
+          const archived = mergeFlowSets(
+            { flows: state.archivedFlows, events: state.archivedEvents },
+            { flows: data.archivedFlows ?? [], events: data.archivedEvents ?? [] }
+          );
+          set({
+            flows: active.flows,
+            events: active.events,
+            archivedFlows: archived.flows,
+            archivedEvents: archived.events,
+          });
+          return {
+            added: active.added + archived.added,
+            replaced: active.replaced + archived.replaced,
+          };
+        },
+        clearAll: () => set({ flows: [], events: [], archivedFlows: [], archivedEvents: [] }),
+
+        archiveFlow: (id) =>
+          set((state) => {
+            const flow = state.flows.find((f) => f.id === id);
+            if (!flow) return state;
+            return {
+              flows: state.flows.filter((f) => f.id !== id),
+              events: state.events.filter((e) => e.flowId !== id),
+              archivedFlows: [...state.archivedFlows, flow],
+              archivedEvents: [...state.archivedEvents, ...state.events.filter((e) => e.flowId === id)],
+            };
+          }),
+
+        unarchiveFlow: (id) =>
+          set((state) => {
+            const flow = state.archivedFlows.find((f) => f.id === id);
+            if (!flow) return state;
+            return {
+              archivedFlows: state.archivedFlows.filter((f) => f.id !== id),
+              archivedEvents: state.archivedEvents.filter((e) => e.flowId !== id),
+              flows: [...state.flows, flow],
+              events: [...state.events, ...state.archivedEvents.filter((e) => e.flowId === id)],
+            };
+          }),
+
+        deleteArchivedFlow: (id) =>
+          set((state) => ({
+            archivedFlows: state.archivedFlows.filter((f) => f.id !== id),
+            archivedEvents: state.archivedEvents.filter((e) => e.flowId !== id),
+          })),
 
         addFlow: (title) =>
           set((state) => ({ flows: [...state.flows, { id: uuidv4(), title }] })),

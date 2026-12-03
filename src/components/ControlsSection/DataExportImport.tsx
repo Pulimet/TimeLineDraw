@@ -22,9 +22,13 @@ export const DataExportImport: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleExportJson = () => {
-    const { flows, events, maxDuration, zoom, rowHeight, textScale, showDuration, showRange } =
+    const { flows, events, archivedFlows, archivedEvents, maxDuration, zoom, rowHeight, textScale, showDuration, showRange } =
       useTimelineStore.getState();
-    const json = JSON.stringify({ flows, events, maxDuration, zoom, rowHeight, textScale, showDuration, showRange }, null, 2);
+    const json = JSON.stringify(
+      { flows, events, archivedFlows, archivedEvents, maxDuration, zoom, rowHeight, textScale, showDuration, showRange },
+      null,
+      2
+    );
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     download(url, `timeline-data-${fileStamp()}.json`);
     URL.revokeObjectURL(url);
@@ -60,9 +64,9 @@ export const DataExportImport: React.FC = () => {
         if (!parsed) {
           toast('Invalid file: expected "flows" and "events" arrays.', 'error');
         } else {
-          importData(parsed);
+          const { added, replaced } = importData(parsed);
           useUiStore.getState().setSelectedEventId(null);
-          toast(`Imported ${parsed.flows?.length} flows and ${parsed.events?.length} events`, 'success');
+          toast(`Imported ${added} new and ${replaced} replaced flows`, 'success');
         }
       } catch (error) {
         console.error('Error parsing JSON:', error);
@@ -85,7 +89,7 @@ export const DataExportImport: React.FC = () => {
         {(close) => (
           <>
             <MenuItem icon={<Upload size={16} />} onClick={() => { close(); fileInputRef.current?.click(); }}>
-              Import JSON…
+              Import & merge JSON…
             </MenuItem>
             <div className="my-1 h-px bg-slate-100 dark:bg-slate-800" />
             <MenuItem icon={<FileJson size={16} />} onClick={() => { close(); handleExportJson(); }}>

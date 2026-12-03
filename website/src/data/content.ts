@@ -122,9 +122,9 @@ export const audiences = [
     intro:
       'Every state is a JSON file, every rule is explicit, and every action is reachable from the keyboard. That makes TimeLineDraw easy to verify and easy to report bugs against.',
     points: [
-      'Import a JSON file to reach any state instantly; attach the export to bug reports for exact repros.',
+      'Import a JSON file to merge it into the current state; flows with the same name are overridden. Attach the export to bug reports for exact repros.',
       'Invariant to check: events in the same flow never overlap; add, edit, drag and nudge are rejected when they would.',
-      'Import validates input: flows and events are required, other values are clamped to safe ranges.',
+      'Import validates input: flows and events are required (archived lists optional), other values are clamped to safe ranges.',
       'Limits: max time 5 to 30 s, zoom 0.1x to 5x, row height 28 to 160 px, text size 20% to 200%.',
       'State persists under the localStorage key timeline-storage; clear it to reset to a clean slate.',
       'Theme follows the OS on System; test light, dark and reduced-motion separately.',
@@ -201,7 +201,13 @@ export const tour = [
   {
     group: 'Share',
     title: 'Import and export',
-    body: 'The File menu imports and exports JSON and exports the timeline as PNG or SVG, without editor-only overlays.',
+    body: 'The File menu imports JSON, merging it with your flows (a flow with the same name is overridden), and exports JSON, PNG or SVG without editor-only overlays.',
+    shot: shots.fileMenu,
+  },
+  {
+    group: 'Share',
+    title: 'Archive flows',
+    body: 'Archive a flow from its row, toggle the archived list from the header, then unarchive or delete from it. Archived flows are saved in exported JSON.',
     shot: shots.fileMenu,
   },
   {

@@ -5,12 +5,12 @@ import { confirmDialog, useUiStore } from '../../store/uiStore';
 
 export const ClearAllButton: React.FC = () => {
   const clearAll = useTimelineStore((s) => s.clearAll);
-  const isEmpty = useTimelineStore((s) => s.flows.length === 0 && s.events.length === 0);
+  const isEmpty = useTimelineStore((s) => s.flows.length === 0 && s.archivedFlows.length === 0);
 
   const handleClearAll = async () => {
     const ok = await confirmDialog({
       title: 'Clear everything?',
-      message: 'All flows and events will be deleted. You can undo this with Undo.',
+      message: 'All flows, archived flows and events will be deleted. You can undo this with Undo.',
       confirmLabel: 'Clear all',
       danger: true,
     });

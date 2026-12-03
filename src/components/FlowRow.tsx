@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { AnimatePresence, motion } from 'motion/react';
-import { CopyPlus, Eye, EyeOff, GripVertical, Trash2 } from 'lucide-react';
+import { Archive, CopyPlus, Eye, EyeOff, GripVertical, Trash2 } from 'lucide-react';
 import type { Flow, TimelineEvent } from '../types/timeline';
 import { beginHistoryBatch, useTimelineStore } from '../store/timelineStore';
 import { confirmDialog, toast, useUiStore } from '../store/uiStore';
@@ -23,6 +23,7 @@ interface FlowRowProps {
 
 export const FlowRow: React.FC<FlowRowProps> = ({ flow, events, maxEndTime, visibleRowsThrough }) => {
   const removeFlow = useTimelineStore((s) => s.removeFlow);
+  const archiveFlow = useTimelineStore((s) => s.archiveFlow);
   const duplicateFlow = useTimelineStore((s) => s.duplicateFlow);
   const updateFlowTitle = useTimelineStore((s) => s.updateFlowTitle);
   const toggleFlowVisibility = useTimelineStore((s) => s.toggleFlowVisibility);
@@ -85,6 +86,11 @@ export const FlowRow: React.FC<FlowRowProps> = ({ flow, events, maxEndTime, visi
       danger: true,
     });
     if (ok) removeFlow(flow.id);
+  };
+
+  const handleArchive = () => {
+    archiveFlow(flow.id);
+    toast(`Archived "${flow.title}"`, 'success');
   };
 
   const handleDuplicate = () => {
@@ -200,6 +206,9 @@ export const FlowRow: React.FC<FlowRowProps> = ({ flow, events, maxEndTime, visi
             </button>
             <button onClick={() => toggleFlowVisibility(flow.id)} className="icon-btn size-7" title={hidden ? 'Show flow' : 'Hide flow'}>
               {hidden ? <EyeOff size={14} /> : <Eye size={14} />}
+            </button>
+            <button onClick={handleArchive} className="icon-btn size-7 hover:text-amber-600" title="Archive flow">
+              <Archive size={14} />
             </button>
             <button onClick={handleDelete} className="icon-btn size-7 hover:text-rose-600" title="Delete flow">
               <Trash2 size={14} />
